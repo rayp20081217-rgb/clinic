@@ -27,3 +27,37 @@ document.addEventListener("clinicCareAuthenticated", (event) => {
     if (staffAvatar) staffAvatar.textContent = initials;
     if (topAvatar) topAvatar.textContent = initials;
 });
+// ============================================
+// CLINICCARE - LOGOUT SYSTEM
+// ============================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    const supabase = window.clinicCareSupabase;
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (!supabase || !logoutBtn) {
+        console.error("Supabase or logout button missing.");
+        return;
+    }
+
+    logoutBtn.addEventListener("click", async () => {
+        logoutBtn.disabled = true;
+        logoutBtn.textContent = "Signing out...";
+
+        try {
+            const { error } = await supabase.auth.signOut();
+
+            if (error) throw error;
+
+            window.location.replace("index.html");
+
+        } catch (error) {
+            console.error("Logout error:", error);
+
+            alert("Sign out failed. Please try again.");
+
+            logoutBtn.disabled = false;
+            logoutBtn.textContent = "↪ Sign out";
+        }
+    });
+});
