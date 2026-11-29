@@ -5,14 +5,10 @@
 document.addEventListener("DOMContentLoaded", () => {
     const supabase = window.clinicCareSupabase;
     const loginForm = document.getElementById("loginForm");
+    const loginMessage = document.getElementById("loginMessage");
 
-    if (!supabase) {
-        console.error("Supabase connection not found.");
-        return;
-    }
-
-    if (!loginForm) {
-        console.error("Login form not found.");
+    if (!supabase || !loginForm) {
+        console.error("Supabase or login form missing.");
         return;
     }
 
@@ -28,6 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
         button.disabled = true;
         button.textContent = "Signing in...";
 
+        if (loginMessage) loginMessage.textContent = "Authenticating...";
+
         try {
             const { data, error } = await supabase.auth.signInWithPassword({
                 email,
@@ -36,23 +34,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (error) throw error;
 
-            // Verify the staff profile exists
             const { data: staff, error: staffError } = await supabase
                 .from("staff")
                 .select("id, full_name, role")
                 .eq("id", data.user.id)
-                .single();
+                .maybeSingle();
 
-            if (staffError || !staff) {
-                await supabase.auth.signOut();
-                throw new Error("Your account has no staff profile. Contact the clinic administrator.");
+            if (staffError) {
+                console.error("Staff query error:", staffError);
+                throw new Error("Database error: " + staffError.message);
             }
 
-            // Redirect after successful login
+            if (!staff) {
+                await supabase.auth.signOut();
+                throw new Error("No staff profile found for this account.");
+            }
+
+            if (loginMessage) loginMessage.textContent = "Login successful!";
+
             window.location.href = "dashboard.html";
 
         } catch (error) {
-            alert(error.message || "Login failed.");
+            console.error("Login error:", error);
+
+            if (loginMessage) {
+                loginMessage.textContent = error.message;
+            } else {
+                alert(error.message);
+            }
         } finally {
             button.disabled = false;
             button.textContent = originalText;
