@@ -1,16 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
-
     const supabase = window.clinicCareSupabase;
 
     if (!supabase) {
-        console.error("ClinicCare Supabase client not found.");
-        alert("Database connection failed. Please reload the page.");
+        console.error("Supabase client is unavailable.");
+        alert("Database connection unavailable.");
         return;
     }
 
-    // ==============================
-    // DOM ELEMENTS
-    // ==============================
+    // =========================
+    // ELEMENTS
+    // =========================
 
     const patientForm = document.getElementById("patientForm");
     const patientFormSection = document.getElementById("patientFormSection");
@@ -43,50 +42,53 @@ document.addEventListener("DOMContentLoaded", () => {
     const femalePatients = document.getElementById("femalePatients");
     const todayPatients = document.getElementById("todayPatients");
 
-    // ==============================
-    // CHECK ELEMENTS
-    // ==============================
+    // =========================
+    // REQUIRED ELEMENT CHECK
+    // =========================
 
-    if (!patientForm || !patientFormSection || !openPatientForm) {
-        console.error("Patient form elements are missing.");
+    if (!patientForm || !patientFormSection || !openPatientForm ||
+        !patientTableBody || !firstName || !lastName) {
+
+        console.error("Required patient page elements are missing.");
         return;
     }
 
-    // ==============================
+    // =========================
     // STATE
-    // ==============================
+    // =========================
 
     let patients = [];
 
-    // ==============================
-    // FORM OPENING
-    // ==============================
+    // =========================
+    // FORM OPEN
+    // =========================
 
     openPatientForm.addEventListener("click", () => {
         resetForm();
         patientFormSection.hidden = false;
+
         patientFormSection.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
     });
 
-    // ==============================
-    // FORM CLOSING
-    // ==============================
+    // =========================
+    // FORM CLOSE
+    // =========================
 
     if (closePatientForm) {
         closePatientForm.addEventListener("click", closeForm);
-    }
-
-    if (resetPatientForm) {
-        resetPatientForm.addEventListener("click", resetForm);
     }
 
     function closeForm() {
         patientFormSection.hidden = true;
         resetForm();
     }
+
+    // =========================
+    // FORM RESET
+    // =========================
 
     function resetForm() {
         patientForm.reset();
@@ -105,26 +107,36 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (registrationDate) {
-            registrationDate.value = new Date().toISOString().split("T")[0];
+            registrationDate.value = getLocalDate();
         }
     }
 
-    // ==============================
+    if (resetPatientForm) {
+        resetPatientForm.addEventListener("click", resetForm);
+    }
+
+    function getLocalDate() {
+        const date = new Date();
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    // =========================
     // LOAD PATIENTS
-    // ==============================
+    // =========================
 
     async function loadPatients() {
-
-        if (patientTableBody) {
-            patientTableBody.innerHTML = `
-                <tr>
-                    <td colspan="8">Loading patients...</td>
-                </tr>
-            `;
-        }
+        patientTableBody.innerHTML = `
+            <tr>
+                <td colspan="8">Loading patients...</td>
+            </tr>
+        `;
 
         try {
-
             const { data, error } = await supabase
                 .from("patients")
                 .select("*")
@@ -138,30 +150,24 @@ document.addEventListener("DOMContentLoaded", () => {
             updateStatistics(patients);
 
         } catch (error) {
+            console.error("Load error:", error);
 
-            console.error("Load patients error:", error);
-
-            if (patientTableBody) {
-                patientTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="8">
-                            Unable to load patients.
-                            ${escapeHTML(error.message)}
-                        </td>
-                    </tr>
-                `;
-            }
+            patientTableBody.innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        Failed to load patients:
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
         }
     }
 
-    // ==============================
-    // RENDER PATIENTS
-    // ==============================
+    // =========================
+    // DISPLAY PATIENTS
+    // =========================
 
     function renderPatients(list) {
-
-        if (!patientTableBody) return;
-
         if (!list.length) {
             patientTableBody.innerHTML = `
                 <tr>
@@ -172,10 +178,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         patientTableBody.innerHTML = list.map(patient => {
-
-            const fullName =
-                patient.full_name ||
-                `${patient.first_name || ""} ${patient.last_name || ""}`;
+            const fullName = patient.full_name ||
+                `${patient.first_name || ""} ${patient.last_name || ""}`.trim();
 
             return `
                 <tr>
@@ -185,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td>${calculateAge(patient.date_of_birth)}</td>
                     <td>${escapeHTML(patient.phone || "-")}</td>
                     <td>${escapeHTML(patient.email || "-")}</td>
-                    <td>${escapeHTML(patient.registration_date || patient.created_at?.split("T")[0] || "-")}</td>
+                    <td>${escapeHTML(patient.registration_date || "-")}</td>
                     <td>
                         <button type="button"
                             class="editPatientBtn"
@@ -197,70 +201,66 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
         }).join("");
 
-        // Edit buttons
-
         patientTableBody.querySelectorAll(".editPatientBtn")
             .forEach(button => {
-
                 button.addEventListener("click", () => {
-
                     const patient = patients.find(
-                        p => p.id === button.dataset.id
+                        item => item.id === button.dataset.id
                     );
 
                     if (patient) {
                         editPatient(patient);
                     }
-
                 });
-
             });
-
     }
 
-    // ==============================
-    // CALCULATE AGE
-    // ==============================
+    // =========================
+    // AGE CALCULATION
+    // =========================
 
-    function calculateAge(dob) {
+    function calculateAge(dateOfBirthValue) {
+        if (!dateOfBirthValue) return "-";
 
-        if (!dob) return "-";
-
-        const birthDate = new Date(dob);
+        const birth = new Date(dateOfBirthValue + "T00:00:00");
         const today = new Date();
 
-        let age = today.getFullYear() - birthDate.getFullYear();
+        let age = today.getFullYear() - birth.getFullYear();
 
         const monthDifference =
-            today.getMonth() - birthDate.getMonth();
+            today.getMonth() - birth.getMonth();
 
-        if (
-            monthDifference < 0 ||
+        if (monthDifference < 0 ||
             (monthDifference === 0 &&
-                today.getDate() < birthDate.getDate())
-        ) {
+             today.getDate() < birth.getDate())) {
             age--;
         }
 
         return age >= 0 ? age : "-";
     }
 
-    // ==============================
+    // =========================
     // EDIT PATIENT
-    // ==============================
+    // =========================
 
     function editPatient(patient) {
-
         patientFormSection.hidden = false;
 
         if (patientRecordId) {
             patientRecordId.value = patient.id;
         }
 
-        const names = (patient.full_name || "").trim().split(/\s+/);
+        firstName.value = patient.first_name || "";
+        lastName.value = patient.last_name || "";
 
-        firstName.value = patient.first_name || names[0] || "";
-        lastName.value = patient.last_name || names.slice(1).join(" ") || "";
+        if ((!firstName.value || !lastName.value) &&
+            patient.full_name) {
+
+            const parts = patient.full_name.trim().split(/\s+/);
+
+            firstName.value = patient.first_name || parts[0] || "";
+            lastName.value = patient.last_name || parts.slice(1).join(" ") || "";
+        }
 
         dateOfBirth.value = patient.date_of_birth || "";
         gender.value = patient.gender || "";
@@ -269,7 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
         address.value = patient.address || "";
         emergencyContact.value = patient.emergency_contact || "";
         bloodGroup.value = patient.blood_group || "";
-        registrationDate.value = patient.registration_date || "";
+        registrationDate.value = patient.registration_date || getLocalDate();
 
         if (formTitle) {
             formTitle.textContent = "Edit Patient";
@@ -283,15 +283,13 @@ document.addEventListener("DOMContentLoaded", () => {
             behavior: "smooth",
             block: "start"
         });
-
     }
 
-    // ==============================
-    // SAVE PATIENT
-    // ==============================
+    // =========================
+    // SAVE / UPDATE PATIENT
+    // =========================
 
-    patientForm.addEventListener("submit", async (event) => {
-
+    patientForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         if (savePatient) {
@@ -300,16 +298,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-
-            const { data: authData, error: authError } =
+            const { data: userData, error: userError } =
                 await supabase.auth.getUser();
 
-            if (authError) throw authError;
+            if (userError) throw userError;
 
-            const user = authData.user;
+            const user = userData.user;
 
             if (!user) {
-                throw new Error("Your session has expired. Please log in again.");
+                throw new Error("You are not logged in.");
             }
 
             const first = firstName.value.trim();
@@ -319,63 +316,50 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("First name and last name are required.");
             }
 
-            const fullName = `${first} ${last}`.trim();
+            if (!dateOfBirth.value) {
+                throw new Error("Date of birth is required.");
+            }
 
-            const existingId = patientRecordId
-                ? patientRecordId.value.trim()
-                : "";
+            if (!gender.value) {
+                throw new Error("Please select a gender.");
+            }
+
+            const fullName = `${first} ${last}`.trim();
+            const recordId = patientRecordId?.value.trim() || "";
+
+            // Shared data for INSERT and UPDATE
 
             const payload = {
-
                 first_name: first,
                 last_name: last,
                 full_name: fullName,
-
                 date_of_birth: dateOfBirth.value,
                 gender: gender.value,
-
                 phone: phone.value.trim() || null,
                 email: email.value.trim() || null,
                 address: address.value.trim() || null,
-
-                emergency_contact:
-                    emergencyContact.value.trim() || null,
-
-                blood_group:
-                    bloodGroup.value || null,
-
-                registration_date:
-                    registrationDate.value || new Date().toISOString().split("T")[0]
-
+                emergency_contact: emergencyContact.value.trim() || null,
+                blood_group: bloodGroup.value || null,
+                registration_date: registrationDate.value || getLocalDate()
             };
 
             // UPDATE
 
-            if (existingId) {
-
+            if (recordId) {
                 const { error } = await supabase
                     .from("patients")
                     .update(payload)
-                    .eq("id", existingId);
+                    .eq("id", recordId);
 
                 if (error) throw error;
 
                 alert("Patient updated successfully.");
-
             }
 
             // INSERT
 
             else {
-
-                payload.patient_number =
-                    "CC-" +
-                    Date.now().toString() +
-                    "-" +
-                    Math.floor(Math.random() * 1000)
-                        .toString()
-                        .padStart(3, "0");
-
+                payload.patient_number = generatePatientNumber();
                 payload.created_by = user.id;
 
                 const { error } = await supabase
@@ -385,16 +369,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (error) throw error;
 
                 alert("Patient registered successfully.");
-
             }
 
             closeForm();
-
             await loadPatients();
 
         } catch (error) {
-
-            console.error("Save patient error:", error);
+            console.error("Patient save error:", error);
 
             alert(
                 "Failed to save patient:\n" +
@@ -402,75 +383,72 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
         } finally {
-
             if (savePatient) {
                 savePatient.disabled = false;
                 savePatient.textContent = patientRecordId?.value
                     ? "Update Patient"
                     : "Save Patient";
             }
-
         }
-
     });
 
-    // ==============================
-    // SEARCH
-    // ==============================
+    // =========================
+    // PATIENT NUMBER
+    // =========================
+
+    function generatePatientNumber() {
+        const randomPart = Math.floor(1000 + Math.random() * 9000);
+
+        return `CC-${Date.now()}-${randomPart}`;
+    }
+
+    // =========================
+    // SEARCH AND FILTER
+    // =========================
 
     if (patientSearch) {
-
         patientSearch.addEventListener("input", filterPatients);
-
     }
 
     if (genderFilter) {
-
         genderFilter.addEventListener("change", filterPatients);
-
     }
 
     function filterPatients() {
+        const searchTerm = patientSearch?.value.toLowerCase().trim() || "";
+        const selectedGender = genderFilter?.value || "";
 
-        const searchTerm = patientSearch
-            ? patientSearch.value.toLowerCase().trim()
-            : "";
+        const filteredPatients = patients.filter(patient => {
+            const name = (patient.full_name ||
+                `${patient.first_name || ""} ${patient.last_name || ""}`)
+                .toLowerCase();
 
-        const selectedGender = genderFilter
-            ? genderFilter.value
-            : "";
-
-        const filtered = patients.filter(patient => {
-
-            const fullName =
-                patient.full_name ||
-                `${patient.first_name || ""} ${patient.last_name || ""}`;
+            const number = (patient.patient_number || "").toLowerCase();
+            const patientPhone = (patient.phone || "").toLowerCase();
+            const patientEmail = (patient.email || "").toLowerCase();
 
             const matchesSearch =
-                fullName.toLowerCase().includes(searchTerm) ||
-                (patient.patient_number || "").toLowerCase().includes(searchTerm) ||
-                (patient.phone || "").toLowerCase().includes(searchTerm) ||
-                (patient.email || "").toLowerCase().includes(searchTerm);
+                name.includes(searchTerm) ||
+                number.includes(searchTerm) ||
+                patientPhone.includes(searchTerm) ||
+                patientEmail.includes(searchTerm);
 
             const matchesGender =
                 !selectedGender ||
                 patient.gender === selectedGender;
 
             return matchesSearch && matchesGender;
-
         });
 
-        renderPatients(filtered);
-
+        renderPatients(filteredPatients);
     }
 
-    // ==============================
+    // =========================
     // STATISTICS
-    // ==============================
+    // =========================
 
     function updateStatistics(list) {
-
-        const today = new Date().toISOString().split("T")[0];
+        const today = getLocalDate();
 
         if (totalPatients) {
             totalPatients.textContent = list.length;
@@ -489,26 +467,23 @@ document.addEventListener("DOMContentLoaded", () => {
         if (todayPatients) {
             todayPatients.textContent =
                 list.filter(p =>
-                    (p.registration_date || p.created_at?.split("T")[0]) === today
+                    (p.registration_date || p.created_at?.substring(0, 10))
+                    === today
                 ).length;
         }
-
     }
 
-    // ==============================
-    // CSV EXPORT
-    // ==============================
+    // =========================
+    // EXPORT CSV
+    // =========================
 
     if (exportPatients) {
-
         exportPatients.addEventListener("click", exportCSV);
-
     }
 
     function exportCSV() {
-
         if (!patients.length) {
-            alert("There are no patients to export.");
+            alert("No patients available to export.");
             return;
         }
 
@@ -526,7 +501,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ];
 
         const rows = patients.map(patient => [
-
             patient.patient_number,
             patient.full_name,
             patient.gender,
@@ -537,52 +511,49 @@ document.addEventListener("DOMContentLoaded", () => {
             patient.blood_group,
             patient.emergency_contact,
             patient.registration_date
-
         ]);
 
-        const csv = [headers, ...rows]
+        const csvContent = [headers, ...rows]
             .map(row =>
                 row.map(value =>
                     `"${String(value ?? "").replace(/"/g, '""')}"`
                 ).join(",")
             )
-            .join("\n");
+            .join("\r\n");
 
-        const blob = new Blob([csv], {
+        const blob = new Blob([csvContent], {
             type: "text/csv;charset=utf-8;"
         });
 
+        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
-        link.href = URL.createObjectURL(blob);
-        link.download = "ClinicCare_Patients.csv";
+        link.href = url;
+        link.download = "ClinicCare_Patient_Register.csv";
 
         document.body.appendChild(link);
         link.click();
         link.remove();
 
-        URL.revokeObjectURL(link.href);
-
+        URL.revokeObjectURL(url);
     }
 
-    // ==============================
+    // =========================
     // HTML ESCAPING
-    // ==============================
+    // =========================
 
     function escapeHTML(value) {
-
         return String(value ?? "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
-
     }
 
-    // ==============================
-    // INITIALIZATION
-    // ==============================
+    // =========================
+    // INITIALIZE
+    // =========================
 
     resetForm();
     loadPatients();
