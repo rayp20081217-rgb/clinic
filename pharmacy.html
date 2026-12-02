@@ -116,7 +116,117 @@
         </article>
 
     </section>
+<!-- ADD MEDICINE FORM -->
+<section class="panel form-panel" id="medicineFormSection" hidden>
 
+    <div class="panel-header">
+        <div>
+            <h3 id="medicineFormTitle">Register New Medicine</h3>
+            <p class="muted">Enter medicine inventory details.</p>
+        </div>
+
+        <button type="button" class="btn" id="closeMedicineForm">
+            ✕ Close
+        </button>
+    </div>
+
+    <form id="medicineForm">
+
+        <input type="hidden" id="medicineRecordId">
+
+        <div class="form-grid">
+
+            <label>
+                Medicine Code
+                <input type="text" id="medicineCode"
+                       placeholder="e.g. MED-001" required>
+            </label>
+
+            <label>
+                Medicine Name
+                <input type="text" id="medicineName"
+                       placeholder="Medicine name" required>
+            </label>
+
+            <label>
+                Category
+                <select id="medicineCategory" required>
+                    <option value="">Select category</option>
+                    <option value="Tablet">Tablet</option>
+                    <option value="Capsule">Capsule</option>
+                    <option value="Syrup">Syrup</option>
+                    <option value="Injection">Injection</option>
+                    <option value="Cream">Cream</option>
+                    <option value="Other">Other</option>
+                </select>
+            </label>
+
+            <label>
+                Strength
+                <input type="text" id="medicineStrength"
+                       placeholder="e.g. 500 mg">
+            </label>
+
+            <label>
+                Dosage Form
+                <input type="text" id="dosageForm"
+                       placeholder="e.g. Oral tablet">
+            </label>
+
+            <label>
+                Manufacturer
+                <input type="text" id="manufacturer"
+                       placeholder="Manufacturer">
+            </label>
+
+            <label>
+                Initial Quantity
+                <input type="number" id="medicineQuantity"
+                       min="0" value="0" required>
+            </label>
+
+            <label>
+                Reorder Level
+                <input type="number" id="reorderLevel"
+                       min="0" value="10" required>
+            </label>
+
+            <label>
+                Unit Price
+                <input type="number" id="unitPrice"
+                       min="0" step="0.01" value="0" required>
+            </label>
+
+            <label>
+                Expiry Date
+                <input type="date" id="expiryDate">
+            </label>
+
+            <label class="full-field">
+                Description
+                <textarea id="medicineDescription"
+                          rows="3"
+                          placeholder="Additional information"></textarea>
+            </label>
+
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:22px;">
+
+            <button type="submit" class="btn btn-primary"
+                    id="saveMedicine">
+                Save Medicine
+            </button>
+
+            <button type="reset" class="btn">
+                Reset
+            </button>
+
+        </div>
+
+    </form>
+
+    </section>
 
     <!-- INVENTORY -->
     <section class="panel">
