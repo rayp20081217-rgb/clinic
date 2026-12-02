@@ -1,32 +1,239 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#146c43">
-  <title>Pharmacy | ClinicCare</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a class="brand" href="dashboard.html"><span class="brand-mark">+</span><span>ClinicCare</span></a>
-      <p class="side-label">WORKSPACE</p>
-      <nav class="side-nav"><a class="nav-link " href="dashboard.html"><span class="nav-icon"></span>Dashboard</a><a class="nav-link " href="patients.html"><span class="nav-icon"></span>Patients</a><a class="nav-link " href="appointments.html"><span class="nav-icon"></span>Appointments</a><a class="nav-link " href="consultations.html"><span class="nav-icon"></span>Consultations</a><a class="nav-link active" href="pharmacy.html"><span class="nav-icon"></span>Pharmacy</a><a class="nav-link " href="laboratory.html"><span class="nav-icon"></span>Laboratory</a><a class="nav-link " href="billing.html"><span class="nav-icon"></span>Billing & Payments</a><a class="nav-link " href="staff.html"><span class="nav-icon"></span>Staff</a><a class="nav-link " href="reports.html"><span class="nav-icon"></span>Reports</a><a class="nav-link " href="settings.html"><span class="nav-icon"></span>Settings</a></nav>
-      <div class="sidebar-bottom">
-        <div class="user-mini"><div class="avatar">AD</div><div><strong>Administrator</strong><small>Clinic account</small></div></div>
-        <a class="nav-link logout-link" href="index.html">↪ Sign out</a>
-      </div>
-    </aside>
-    <main class="main-area">
-      <header class="topbar">
-        <div><span class="eyebrow">CLINIC WORKSPACE</span><h2>Pharmacy</h2></div>
-        <div class="topbar-right"><span class="status-pill"><i></i> System interface</span><div class="avatar">AD</div></div>
-      </header>
-      <section class="page-heading"><div><h1>Pharmacy</h1><p>Manage medicine catalogue, stock levels and dispensing records.</p></div></section>
-      <section class="panel"><div class="panel-header"><div><h3>Medicine inventory</h3><p class="muted">Records will load here when the database is connected.</p></div><button class="btn btn-primary" type="button">Add medicine</button></div><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Quantity</th><th>Expiry date</th><th>Stock status</th><th>Action</th></tr></thead><tbody><tr><td colspan="6"><div class="empty-state compact"><div class="empty-icon">▤</div><strong>No medicines have been added to the inventory.</strong><p>This page is currently a front-end layout only.</p></div></td></tr></tbody></table></div></section>
-      <footer class="footer">ClinicCare · Small Clinic Management System</footer>
-    </main>
-  </div>
-</body>
-</html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#146c43"><title>Pharmacy | ClinicCare</title>
+
+<meta name="description"
+      content="Manage medicine inventory and pharmacy stock in ClinicCare.">
+
+<link rel="stylesheet" href="style.css">
+
+</head><body><div class="app-layout"><!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-mark">+</div>
+        <span>ClinicCare</span>
+    </div>
+
+    <p class="side-label">MAIN MENU</p>
+
+    <nav class="side-nav">
+        <a href="dashboard.html" class="nav-link">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+
+        <a href="patients.html" class="nav-link">
+            <span class="nav-icon">♙</span> Patients
+        </a>
+
+        <a href="appointments.html" class="nav-link">
+            <span class="nav-icon">▣</span> Appointments
+        </a>
+
+        <a href="pharmacy.html" class="nav-link active">
+            <span class="nav-icon">⚕</span> Pharmacy
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="user-mini">
+            <div class="avatar" id="staffAvatar">CA</div>
+
+            <div>
+                <strong id="staffName">Loading...</strong>
+                <small id="staffRole">Staff</small>
+            </div>
+        </div>
+
+        <button class="btn logout-link" id="logoutBtn">
+            ↪ Sign out
+        </button>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main-area">
+
+    <header class="topbar">
+
+        <div>
+            <span class="eyebrow">CLINIC MANAGEMENT</span>
+            <h2>Pharmacy</h2>
+        </div>
+
+        <div class="topbar-right">
+            <span class="status-pill">
+                <i></i> System Online
+            </span>
+
+            <div class="avatar" id="topAvatar">CA</div>
+        </div>
+
+    </header>
+
+
+    <!-- PAGE HEADING -->
+    <section class="page-heading">
+
+        <h1>Pharmacy Management</h1>
+
+        <p>
+            Manage medicine inventory, monitor stock and track expiry dates.
+        </p>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+
+        <article class="stat-card">
+            <span class="stat-label">Total Medicines</span>
+            <strong id="totalMedicines">0</strong>
+            <small>Registered medicines</small>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-label">Available Stock</span>
+            <strong id="availableStock">0</strong>
+            <small>Total units in inventory</small>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-label">Low Stock</span>
+            <strong id="lowStock">0</strong>
+            <small>Medicines needing attention</small>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-label">Expired Medicines</span>
+            <strong id="expiredMedicines">0</strong>
+            <small>Past expiry date</small>
+        </article>
+
+    </section>
+
+
+    <!-- INVENTORY -->
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Medicine Inventory</h3>
+
+                <p class="muted">
+                    View and manage registered medicines.
+                </p>
+            </div>
+
+            <button class="btn btn-primary" id="openMedicineForm">
+                + Add Medicine
+            </button>
+
+        </div>
+
+
+        <!-- SEARCH -->
+        <div style="margin-bottom:18px;">
+            <input
+                type="search"
+                id="medicineSearch"
+                placeholder="Search medicine name or code..."
+            >
+        </div>
+
+
+        <!-- TABLE -->
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Medicine Code</th>
+                        <th>Medicine Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="medicineTableBody">
+
+                    <tr>
+                        <td colspan="7" style="text-align:center;">
+                            Loading medicines...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- STOCK HISTORY -->
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Recent Stock Transactions</h3>
+
+                <p class="muted">
+                    Track recent pharmacy stock movements.
+                </p>
+            </div>
+
+            <span class="tag">Stock History</span>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Transaction</th>
+                        <th>Quantity</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="stockTransactionBody">
+
+                    <tr>
+                        <td colspan="4" style="text-align:center;">
+                            No transactions available.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 ClinicCare. All rights reserved.
+    </footer>
+
+</main>
+
+</div><!-- SUPABASE --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script><script src="logout.js"></script><!-- PHARMACY JAVASCRIPT WILL BE ADDED NEXT --></body>
+  </html>
