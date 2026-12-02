@@ -1,11 +1,10 @@
-<!DOCTYPE html><html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#146c43"><title>Pharmacy | ClinicCare</title>
 
 <meta name="description"
-      content="Manage medicine inventory and pharmacy stock in ClinicCare.">
+      content="Manage medicine inventory, stock transactions and pharmacy records in ClinicCare.">
 
 <link rel="stylesheet" href="style.css">
 
@@ -20,36 +19,47 @@
     <p class="side-label">MAIN MENU</p>
 
     <nav class="side-nav">
+
         <a href="dashboard.html" class="nav-link">
-            <span class="nav-icon">▦</span> Dashboard
+            <span class="nav-icon">▦</span>
+            Dashboard
         </a>
 
         <a href="patients.html" class="nav-link">
-            <span class="nav-icon">♙</span> Patients
+            <span class="nav-icon">♙</span>
+            Patients
         </a>
 
         <a href="appointments.html" class="nav-link">
-            <span class="nav-icon">▣</span> Appointments
+            <span class="nav-icon">▣</span>
+            Appointments
         </a>
 
         <a href="pharmacy.html" class="nav-link active">
-            <span class="nav-icon">⚕</span> Pharmacy
+            <span class="nav-icon">⚕</span>
+            Pharmacy
         </a>
+
     </nav>
 
+    <!-- SIDEBAR USER -->
     <div class="sidebar-bottom">
+
         <div class="user-mini">
+
             <div class="avatar" id="staffAvatar">CA</div>
 
             <div>
                 <strong id="staffName">Loading...</strong>
                 <small id="staffRole">Staff</small>
             </div>
+
         </div>
 
-        <button class="btn logout-link" id="logoutBtn">
+        <button type="button" class="btn logout-link" id="logoutBtn">
             ↪ Sign out
         </button>
+
     </div>
 
 </aside>
@@ -58,6 +68,7 @@
 <!-- MAIN CONTENT -->
 <main class="main-area">
 
+    <!-- TOPBAR -->
     <header class="topbar">
 
         <div>
@@ -66,11 +77,13 @@
         </div>
 
         <div class="topbar-right">
+
             <span class="status-pill">
                 <i></i> System Online
             </span>
 
             <div class="avatar" id="topAvatar">CA</div>
+
         </div>
 
     </header>
@@ -88,182 +101,414 @@
     </section>
 
 
-    <!-- STATISTICS -->
+    <!-- PHARMACY STATISTICS -->
     <section class="stats-grid">
 
         <article class="stat-card">
+
             <span class="stat-label">Total Medicines</span>
+
             <strong id="totalMedicines">0</strong>
+
             <small>Registered medicines</small>
+
         </article>
 
+
         <article class="stat-card">
+
             <span class="stat-label">Available Stock</span>
+
             <strong id="availableStock">0</strong>
+
             <small>Total units in inventory</small>
+
         </article>
 
+
         <article class="stat-card">
+
             <span class="stat-label">Low Stock</span>
+
             <strong id="lowStock">0</strong>
+
             <small>Medicines needing attention</small>
+
         </article>
+
 
         <article class="stat-card">
+
             <span class="stat-label">Expired Medicines</span>
+
             <strong id="expiredMedicines">0</strong>
+
             <small>Past expiry date</small>
+
         </article>
 
     </section>
-<!-- ADD MEDICINE FORM -->
-<section class="panel form-panel" id="medicineFormSection" hidden>
 
-    <div class="panel-header">
-        <div>
-            <h3 id="medicineFormTitle">Register New Medicine</h3>
-            <p class="muted">Enter medicine inventory details.</p>
-        </div>
 
-        <button type="button" class="btn" id="closeMedicineForm">
-            ✕ Close
-        </button>
-    </div>
+    <!-- MEDICINE REGISTRATION FORM -->
+    <section class="panel form-panel"
+             id="medicineFormSection"
+             hidden>
 
-    <form id="medicineForm">
+        <div class="panel-header">
 
-        <input type="hidden" id="medicineRecordId">
+            <div>
+                <h3 id="medicineFormTitle">Register New Medicine</h3>
 
-        <div class="form-grid">
+                <p class="muted">
+                    Enter medicine inventory details.
+                </p>
+            </div>
 
-            <label>
-                Medicine Code
-                <input type="text" id="medicineCode"
-                       placeholder="e.g. MED-001" required>
-            </label>
-
-            <label>
-                Medicine Name
-                <input type="text" id="medicineName"
-                       placeholder="Medicine name" required>
-            </label>
-
-            <label>
-                Category
-                <select id="medicineCategory" required>
-                    <option value="">Select category</option>
-                    <option value="Tablet">Tablet</option>
-                    <option value="Capsule">Capsule</option>
-                    <option value="Syrup">Syrup</option>
-                    <option value="Injection">Injection</option>
-                    <option value="Cream">Cream</option>
-                    <option value="Other">Other</option>
-                </select>
-            </label>
-
-            <label>
-                Strength
-                <input type="text" id="medicineStrength"
-                       placeholder="e.g. 500 mg">
-            </label>
-
-            <label>
-                Dosage Form
-                <input type="text" id="dosageForm"
-                       placeholder="e.g. Oral tablet">
-            </label>
-
-            <label>
-                Manufacturer
-                <input type="text" id="manufacturer"
-                       placeholder="Manufacturer">
-            </label>
-
-            <label>
-                Initial Quantity
-                <input type="number" id="medicineQuantity"
-                       min="0" value="0" required>
-            </label>
-
-            <label>
-                Reorder Level
-                <input type="number" id="reorderLevel"
-                       min="0" value="10" required>
-            </label>
-
-            <label>
-                Unit Price
-                <input type="number" id="unitPrice"
-                       min="0" step="0.01" value="0" required>
-            </label>
-
-            <label>
-                Expiry Date
-                <input type="date" id="expiryDate">
-            </label>
-
-            <label class="full-field">
-                Description
-                <textarea id="medicineDescription"
-                          rows="3"
-                          placeholder="Additional information"></textarea>
-            </label>
+            <button type="button"
+                    class="btn"
+                    id="closeMedicineForm">
+                ✕ Close
+            </button>
 
         </div>
 
-        <div style="display:flex;gap:10px;margin-top:22px;">
 
-            <button type="submit" class="btn btn-primary"
+        <form id="medicineForm">
+
+            <input type="hidden" id="medicineRecordId">
+
+            <div class="form-grid">
+
+                <label>
+                    Medicine Code
+
+                    <input
+                        type="text"
+                        id="medicineCode"
+                        placeholder="e.g. MED-001"
+                        required
+                    >
+                </label>
+
+
+                <label>
+                    Medicine Name
+
+                    <input
+                        type="text"
+                        id="medicineName"
+                        placeholder="Medicine name"
+                        required
+                    >
+                </label>
+
+
+                <label>
+                    Category
+
+                    <select id="medicineCategory" required>
+
+                        <option value="">Select category</option>
+
+                        <option value="Tablet">Tablet</option>
+                        <option value="Capsule">Capsule</option>
+                        <option value="Syrup">Syrup</option>
+                        <option value="Injection">Injection</option>
+                        <option value="Cream">Cream</option>
+                        <option value="Other">Other</option>
+
+                    </select>
+                </label>
+
+
+                <label>
+                    Strength
+
+                    <input
+                        type="text"
+                        id="medicineStrength"
+                        placeholder="e.g. 500 mg"
+                    >
+                </label>
+
+
+                <label>
+                    Dosage Form
+
+                    <input
+                        type="text"
+                        id="dosageForm"
+                        placeholder="e.g. Oral tablet"
+                    >
+                </label>
+
+
+                <label>
+                    Manufacturer
+
+                    <input
+                        type="text"
+                        id="manufacturer"
+                        placeholder="Manufacturer"
+                    >
+                </label>
+
+
+                <label>
+                    Initial Quantity
+
+                    <input
+                        type="number"
+                        id="medicineQuantity"
+                        min="0"
+                        step="1"
+                        value="0"
+                        required
+                    >
+                </label>
+
+
+                <label>
+                    Reorder Level
+
+                    <input
+                        type="number"
+                        id="reorderLevel"
+                        min="0"
+                        step="1"
+                        value="10"
+                        required
+                    >
+                </label>
+
+
+                <label>
+                    Unit Price
+
+                    <input
+                        type="number"
+                        id="unitPrice"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                        required
+                    >
+                </label>
+
+
+                <label>
+                    Expiry Date
+
+                    <input
+                        type="date"
+                        id="expiryDate"
+                    >
+                </label>
+
+
+                <label class="full-field">
+                    Description
+
+                    <textarea
+                        id="medicineDescription"
+                        rows="3"
+                        placeholder="Additional information">
+                    </textarea>
+                </label>
+
+            </div>
+
+
+            <div style="display:flex;gap:10px;margin-top:22px;">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
                     id="saveMedicine">
-                Save Medicine
-            </button>
+                    Save Medicine
+                </button>
 
-            <button type="reset" class="btn">
-                Reset
-            </button>
+                <button type="reset" class="btn">
+                    Reset
+                </button>
 
-        </div>
+            </div>
 
-    </form>
+        </form>
 
     </section>
 
-    <!-- INVENTORY -->
+
+    <!-- STOCK MANAGEMENT FORM -->
+    <section class="panel form-panel"
+             id="stockFormSection"
+             hidden>
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Manage Medicine Stock</h3>
+
+                <p class="muted">
+                    Record stock received or issued.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="btn"
+                id="closeStockForm">
+                ✕ Close
+            </button>
+
+        </div>
+
+
+        <form id="stockForm">
+
+            <div class="form-grid">
+
+                <label class="full-field">
+                    Select Medicine
+
+                    <select id="stockMedicine" required>
+
+                        <option value="">
+                            Select medicine
+                        </option>
+
+                    </select>
+                </label>
+
+
+                <label>
+                    Transaction Type
+
+                    <select id="stockType" required>
+
+                        <option value="">
+                            Select transaction
+                        </option>
+
+                        <option value="Stock In">
+                            Stock In
+                        </option>
+
+                        <option value="Stock Out">
+                            Stock Out
+                        </option>
+
+                    </select>
+                </label>
+
+
+                <label>
+                    Quantity
+
+                    <input
+                        type="number"
+                        id="stockQuantity"
+                        min="1"
+                        step="1"
+                        placeholder="Enter quantity"
+                        required
+                    >
+                </label>
+
+
+                <label class="full-field">
+                    Notes
+
+                    <textarea
+                        id="stockNotes"
+                        rows="3"
+                        placeholder="Optional transaction notes">
+                    </textarea>
+                </label>
+
+            </div>
+
+
+            <div style="display:flex;gap:10px;margin-top:22px;">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    id="saveStock">
+                    Save Transaction
+                </button>
+
+                <button type="reset" class="btn">
+                    Reset
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- MEDICINE INVENTORY -->
     <section class="panel">
 
         <div class="panel-header">
 
             <div>
+
                 <h3>Medicine Inventory</h3>
 
                 <p class="muted">
                     View and manage registered medicines.
                 </p>
+
             </div>
 
-            <button class="btn btn-primary" id="openMedicineForm">
-                + Add Medicine
-            </button>
+
+            <!-- INVENTORY ACTIONS -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="openMedicineForm">
+                    + Add Medicine
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn"
+                    id="openStockForm"
+                    style="background:#eaf5ef;color:#146c43;">
+                    ⇅ Manage Stock
+                </button>
+
+            </div>
 
         </div>
 
 
         <!-- SEARCH -->
         <div style="margin-bottom:18px;">
+
             <input
                 type="search"
                 id="medicineSearch"
-                placeholder="Search medicine name or code..."
+                placeholder="Search medicine name, code or category..."
             >
+
         </div>
 
 
-        <!-- TABLE -->
+        <!-- MEDICINE TABLE -->
         <div class="table-wrap">
 
             <table>
 
                 <thead>
+
                     <tr>
                         <th>Medicine Code</th>
                         <th>Medicine Name</th>
@@ -273,12 +518,14 @@
                         <th>Expiry Date</th>
                         <th>Status</th>
                     </tr>
+
                 </thead>
+
 
                 <tbody id="medicineTableBody">
 
                     <tr>
-                        <td colspan="7" style="text-align:center;">
+                        <td colspan="7" style="text-align:center;padding:25px;">
                             Loading medicines...
                         </td>
                     </tr>
@@ -292,40 +539,48 @@
     </section>
 
 
-    <!-- STOCK HISTORY -->
+    <!-- STOCK TRANSACTION HISTORY -->
     <section class="panel">
 
         <div class="panel-header">
 
             <div>
+
                 <h3>Recent Stock Transactions</h3>
 
                 <p class="muted">
                     Track recent pharmacy stock movements.
                 </p>
+
             </div>
 
-            <span class="tag">Stock History</span>
+            <span class="tag">
+                Stock History
+            </span>
 
         </div>
+
 
         <div class="table-wrap">
 
             <table>
 
                 <thead>
+
                     <tr>
                         <th>Medicine</th>
                         <th>Transaction</th>
                         <th>Quantity</th>
                         <th>Date</th>
                     </tr>
+
                 </thead>
+
 
                 <tbody id="stockTransactionBody">
 
                     <tr>
-                        <td colspan="4" style="text-align:center;">
+                        <td colspan="4" style="text-align:center;padding:20px;">
                             No transactions available.
                         </td>
                     </tr>
@@ -339,11 +594,14 @@
     </section>
 
 
+    <!-- FOOTER -->
     <footer class="footer">
+
         © 2026 ClinicCare. All rights reserved.
+
     </footer>
 
 </main>
 
-</div><!-- SUPABASE --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script><script src="logout.js"></script><script src="pharmacy.js"></script><!-- PHARMACY JAVASCRIPT WILL BE ADDED NEXT --></body>
-  </html>
+</div><!-- SUPABASE LIBRARY --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><!-- CLINICCARE SCRIPTS --><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script><script src="logout.js"></script><!-- PHARMACY MODULE --><script src="pharmacy.js"></script></body>
+            </html>
