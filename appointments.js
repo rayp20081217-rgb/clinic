@@ -60,6 +60,15 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("completedAppointments");
 
 
+    // DAILY SCHEDULE ELEMENTS
+
+    const scheduleDate =
+        document.getElementById("scheduleDate");
+
+    const dailyScheduleBody =
+        document.getElementById("dailyScheduleBody");
+
+
     // ==========================================
     // 3. APPLICATION DATA
     // ==========================================
@@ -208,6 +217,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 </tr>
             `;
 
+            dailyScheduleBody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align:center;">
+                        Unable to load schedule.
+                    </td>
+                </tr>
+            `;
+
             return false;
 
         }
@@ -215,6 +232,8 @@ document.addEventListener("DOMContentLoaded", () => {
         appointments = data || [];
 
         renderAppointments();
+
+        renderDailySchedule();
 
         updateStatistics();
 
@@ -358,7 +377,117 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 8. UPDATE STATISTICS
+    // 8. DAILY APPOINTMENT SCHEDULE
+    // ==========================================
+
+    function renderDailySchedule() {
+
+        const selectedDate = scheduleDate.value;
+
+        if (!selectedDate) {
+
+            dailyScheduleBody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align:center;">
+                        Please select a date.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        const dailyAppointments = appointments
+
+            .filter(appointment =>
+                appointment.appointment_date === selectedDate
+            )
+
+            .sort((a, b) =>
+                a.appointment_time.localeCompare(b.appointment_time)
+            );
+
+
+        if (dailyAppointments.length === 0) {
+
+            dailyScheduleBody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align:center;padding:25px;">
+                        No appointments scheduled for this date.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        dailyScheduleBody.innerHTML = dailyAppointments.map(appointment => {
+
+            const patient = patients.find(
+                item => String(item.id) === String(appointment.patient_id)
+            );
+
+            const patientName = getPatientName(patient);
+
+            const statusStyles = {
+
+                Scheduled: "background:#fff4df;color:#a66a00;",
+                Confirmed: "background:#eaf5ef;color:#146c43;",
+                Completed: "background:#e8f0ff;color:#2456a6;",
+                Cancelled: "background:#fdeaea;color:#c0392b;"
+
+            };
+
+            const statusStyle =
+                statusStyles[appointment.status] || "";
+
+
+            return `
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            ${escapeHTML(
+                                appointment.appointment_time.slice(0, 5)
+                            )}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(patientName)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(appointment.reason)}
+                    </td>
+
+                    <td>
+
+                        <span class="tag"
+                              style="${statusStyle}">
+
+                            ${escapeHTML(appointment.status)}
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+    // ==========================================
+    // 9. UPDATE STATISTICS
     // ==========================================
 
     function updateStatistics() {
@@ -391,7 +520,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 9. OPEN NEW APPOINTMENT FORM
+    // 10. OPEN NEW APPOINTMENT FORM
     // ==========================================
 
     openAppointmentForm.addEventListener("click", async () => {
@@ -429,7 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 10. CLOSE APPOINTMENT FORM
+    // 11. CLOSE APPOINTMENT FORM
     // ==========================================
 
     closeAppointmentForm.addEventListener("click", () => {
@@ -444,7 +573,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 11. SAVE APPOINTMENT
+    // 12. SAVE APPOINTMENT
     // ==========================================
 
     appointmentForm.addEventListener("submit", async event => {
@@ -537,16 +666,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (recordId) {
 
-                // UPDATE EXISTING APPOINTMENT
-
                 result = await supabase
                     .from("appointments")
                     .update(appointmentData)
                     .eq("id", recordId);
 
             } else {
-
-                // CREATE NEW APPOINTMENT
 
                 appointmentData.created_by = user.id;
 
@@ -594,7 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 12. EDIT APPOINTMENT
+    // 13. EDIT APPOINTMENT
     // ==========================================
 
     appointmentTableBody.addEventListener("click", async event => {
@@ -652,7 +777,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 13. SEARCH AND FILTERS
+    // 14. SEARCH AND FILTERS
     // ==========================================
 
     appointmentSearch.addEventListener("input", renderAppointments);
@@ -663,30 +788,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 14. INITIALIZE APPOINTMENTS
+    // 15. DAILY SCHEDULE DATE FILTER
+    // ==========================================
+
+    scheduleDate.addEventListener("change", () => {
+
+        renderDailySchedule();
+
+    });
+
+
+    // ==========================================
+    // 16. INITIALIZE APPOINTMENTS
     // ==========================================
 
     async function initializeAppointments() {
 
-        const { data, error } = await supabase.auth.getSession();
-
-        if (error || !data.session) {
-
-            console.error("No authenticated session.");
-
-            return;
-
-        }
-
-        const patientsLoaded = await loadPatients();
-
-        if (!patientsLoaded) return;
-
-        await loadAppointments();
-
-    }
-
-
-    initializeAppointments();
-
-});
+        const { data, error } = a
