@@ -70,7 +70,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 3. APPLICATION DATA
+    // 3. CHECK REQUIRED ELEMENTS
+    // ==========================================
+
+    const requiredElements = [
+        appointmentForm,
+        appointmentFormSection,
+        appointmentTableBody,
+        appointmentPatient,
+        appointmentSearch,
+        appointmentStatusFilter,
+        appointmentDateFilter,
+        openAppointmentForm,
+        closeAppointmentForm,
+        saveAppointment,
+        totalAppointments,
+        todayAppointments,
+        upcomingAppointments,
+        completedAppointments,
+        scheduleDate,
+        dailyScheduleBody
+    ];
+
+    if (requiredElements.some(element => !element)) {
+
+        console.error("One or more required HTML elements are missing.");
+
+        alert("Some appointment page elements are missing. Please check appointments.html.");
+
+        return;
+
+    }
+
+
+    // Ensure the appointment form starts closed.
+
+    appointmentFormSection.style.display = "none";
+
+
+    // ==========================================
+    // 4. APPLICATION DATA
     // ==========================================
 
     let patients = [];
@@ -78,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 4. HELPER FUNCTIONS
+    // 5. HELPER FUNCTIONS
     // ==========================================
 
     function escapeHTML(value) {
@@ -114,6 +153,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    function showAppointmentForm() {
+
+        appointmentFormSection.hidden = false;
+
+        appointmentFormSection.style.display = "block";
+
+        appointmentFormSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }
+
+
+    function hideAppointmentForm() {
+
+        appointmentFormSection.style.display = "none";
+
+        appointmentFormSection.hidden = true;
+
+    }
+
+
     async function getCurrentUser() {
 
         const { data, error } = await supabase.auth.getUser();
@@ -130,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 5. LOAD PATIENTS
+    // 6. LOAD PATIENTS
     // ==========================================
 
     async function loadPatients() {
@@ -185,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 6. LOAD APPOINTMENTS
+    // 7. LOAD APPOINTMENTS
     // ==========================================
 
     async function loadAppointments() {
@@ -243,7 +305,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 7. DISPLAY APPOINTMENTS
+    // 8. DISPLAY APPOINTMENTS
     // ==========================================
 
     function renderAppointments() {
@@ -377,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 8. DAILY APPOINTMENT SCHEDULE
+    // 9. DAILY APPOINTMENT SCHEDULE
     // ==========================================
 
     function renderDailySchedule() {
@@ -487,7 +549,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 9. UPDATE STATISTICS
+    // 10. UPDATE STATISTICS
     // ==========================================
 
     function updateStatistics() {
@@ -520,50 +582,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 10. OPEN NEW APPOINTMENT FORM
+    // 11. OPEN NEW APPOINTMENT FORM
     // ==========================================
 
     openAppointmentForm.addEventListener("click", async () => {
 
-        const loaded = await loadPatients();
+        try {
 
-        if (!loaded) return;
+            const loaded = await loadPatients();
 
-        if (patients.length === 0) {
+            if (!loaded) return;
 
-            alert("Register a patient before creating an appointment.");
+            if (patients.length === 0) {
 
-            return;
+                alert("Register a patient before creating an appointment.");
+
+                return;
+
+            }
+
+            appointmentForm.reset();
+
+            document.getElementById("appointmentRecordId").value = "";
+
+            document.getElementById("appointmentFormTitle").textContent =
+                "Schedule Appointment";
+
+            document.getElementById("appointmentStatus").value =
+                "Scheduled";
+
+            showAppointmentForm();
+
+        } catch (error) {
+
+            console.error("Opening appointment form failed:", error);
+
+            alert("Unable to open appointment form: " + error.message);
 
         }
-
-        appointmentForm.reset();
-
-        document.getElementById("appointmentRecordId").value = "";
-
-        document.getElementById("appointmentFormTitle").textContent =
-            "Schedule Appointment";
-
-        document.getElementById("appointmentStatus").value =
-            "Scheduled";
-
-        appointmentFormSection.hidden = false;
-
-        appointmentFormSection.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
 
     });
 
 
     // ==========================================
-    // 11. CLOSE APPOINTMENT FORM
+    // 12. CLOSE APPOINTMENT FORM
     // ==========================================
 
     closeAppointmentForm.addEventListener("click", () => {
 
-        appointmentFormSection.hidden = true;
+        hideAppointmentForm();
 
         appointmentForm.reset();
 
@@ -573,7 +640,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 12. SAVE APPOINTMENT
+    // 13. SAVE APPOINTMENT
     // ==========================================
 
     appointmentForm.addEventListener("submit", async event => {
@@ -696,7 +763,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             document.getElementById("appointmentRecordId").value = "";
 
-            appointmentFormSection.hidden = true;
+            hideAppointmentForm();
 
             await loadAppointments();
 
@@ -719,7 +786,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
-    // 13. EDIT APPOINTMENT
+    // 14. EDIT APPOINTMENT
     // ==========================================
 
     appointmentTableBody.addEventListener("click", async event => {
@@ -749,59 +816,4 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("appointmentDate").value =
             appointment.appointment_date;
 
-        document.getElementById("appointmentTime").value =
-            appointment.appointment_time.slice(0, 5);
-
-        document.getElementById("appointmentReason").value =
-            appointment.reason;
-
-        document.getElementById("appointmentStatus").value =
-            appointment.status;
-
-        document.getElementById("appointmentNotes").value =
-            appointment.notes || "";
-
-
-        document.getElementById("appointmentFormTitle").textContent =
-            "Edit Appointment";
-
-
-        appointmentFormSection.hidden = false;
-
-        appointmentFormSection.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-
-    });
-
-
-    // ==========================================
-    // 14. SEARCH AND FILTERS
-    // ==========================================
-
-    appointmentSearch.addEventListener("input", renderAppointments);
-
-    appointmentStatusFilter.addEventListener("change", renderAppointments);
-
-    appointmentDateFilter.addEventListener("change", renderAppointments);
-
-
-    // ==========================================
-    // 15. DAILY SCHEDULE DATE FILTER
-    // ==========================================
-
-    scheduleDate.addEventListener("change", () => {
-
-        renderDailySchedule();
-
-    });
-
-
-    // ==========================================
-    // 16. INITIALIZE APPOINTMENTS
-    // ==========================================
-
-    async function initializeAppointments() {
-
-        const { data, error } = a
+  
