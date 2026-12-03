@@ -9,7 +9,7 @@
     <title>Appointments | ClinicCare</title>
 
     <meta name="description"
-          content="Schedule and manage clinic appointments in ClinicCare.">
+          content="Schedule, manage and monitor patient appointments in ClinicCare.">
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -24,13 +24,11 @@
 
         <div class="brand">
             <div class="brand-mark">C</div>
-
             <div>
                 <h2>ClinicCare</h2>
                 <small>Clinic Management</small>
             </div>
         </div>
-
 
         <nav class="side-nav">
 
@@ -52,23 +50,25 @@
 
         </nav>
 
-
         <div class="sidebar-bottom">
 
             <div class="user-mini">
 
                 <div class="avatar" id="staffAvatar">
-                    S
+                    C
                 </div>
 
                 <div>
-                    <strong id="staffName">Staff Member</strong>
+                    <strong id="staffName">Loading...</strong>
                     <small id="staffRole">Staff</small>
                 </div>
 
             </div>
 
-            <button class="btn" id="logoutBtn" type="button">
+            <button
+                type="button"
+                class="btn"
+                id="logoutBtn">
                 Logout
             </button>
 
@@ -77,7 +77,7 @@
     </aside>
 
 
-    <!-- MAIN CONTENT -->
+    <!-- MAIN AREA -->
 
     <main class="main-area">
 
@@ -87,217 +87,366 @@
 
             <div>
                 <h2>Appointments</h2>
-                <p>Schedule and manage clinic visits.</p>
+                <p>Manage patient appointments and schedules.</p>
             </div>
 
             <div class="avatar" id="topAvatar">
-                S
+                C
             </div>
 
         </header>
 
 
-        <!-- PAGE HEADING -->
+        <!-- PAGE CONTENT -->
 
-        <section class="page-heading">
+        <div class="page-content">
 
-            <div>
-                <h1>Appointment Management</h1>
+            <!-- PAGE HEADING -->
 
-                <p>
-                    Manage patient bookings, schedules and appointment status.
-                </p>
-            </div>
-
-            <button
-                class="btn btn-primary"
-                id="openAppointmentForm"
-                type="button">
-
-                + New Appointment
-
-            </button>
-
-        </section>
-
-
-        <!-- STATISTICS -->
-
-        <section class="stats-grid">
-
-            <div class="stat-card">
+            <section class="page-heading">
 
                 <div>
-                    <p>Total Appointments</p>
-                    <h2 id="totalAppointments">0</h2>
-                </div>
-
-                <span class="tag">All</span>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div>
-                    <p>Today's Appointments</p>
-                    <h2 id="todayAppointments">0</h2>
-                </div>
-
-                <span class="tag">Today</span>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div>
-                    <p>Upcoming Appointments</p>
-                    <h2 id="upcomingAppointments">0</h2>
-                </div>
-
-                <span class="tag">Scheduled</span>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div>
-                    <p>Completed Appointments</p>
-                    <h2 id="completedAppointments">0</h2>
-                </div>
-
-                <span class="tag">Completed</span>
-
-            </div>
-
-        </section>
-
-
-        <!-- NEW APPOINTMENT FORM -->
-
-        <section
-            class="panel form-panel"
-            id="appointmentFormSection"
-            hidden>
-
-            <div class="panel-header">
-
-                <div>
-                    <h2 id="appointmentFormTitle">
-                        Schedule Appointment
-                    </h2>
+                    <h1>Appointment Management</h1>
 
                     <p>
-                        Enter the appointment information below.
+                        Register, schedule and monitor patient appointments.
                     </p>
                 </div>
 
                 <button
-                    class="btn"
-                    id="closeAppointmentForm"
-                    type="button">
-
-                    Close
-
+                    type="button"
+                    class="btn btn-primary"
+                    id="openAppointmentForm">
+                    + New Appointment
                 </button>
 
-            </div>
+            </section>
 
 
-            <form id="appointmentForm">
+            <!-- STATISTICS -->
 
-                <input
-                    type="hidden"
-                    id="appointmentRecordId">
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Appointments</span>
+                    <h2 id="totalAppointments">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Today's Appointments</span>
+                    <h2 id="todayAppointments">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Upcoming Appointments</span>
+                    <h2 id="upcomingAppointments">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Completed Appointments</span>
+                    <h2 id="completedAppointments">0</h2>
+                </div>
+
+            </section>
+
+
+            <!-- DAILY APPOINTMENT SCHEDULE -->
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>Daily Appointment Schedule</h2>
+
+                        <p>
+                            View appointments scheduled for a selected day.
+                        </p>
+                    </div>
+
+                    <span class="tag">Daily Schedule</span>
+
+                </div>
 
 
                 <div class="form-grid">
 
-
-                    <!-- PATIENT -->
-
                     <div class="full-field">
 
-                        <label for="appointmentPatient">
-                            Select Patient *
-                        </label>
-
-                        <select
-                            id="appointmentPatient"
-                            required>
-
-                            <option value="">
-                                Loading patients...
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- DATE -->
-
-                    <div>
-
-                        <label for="appointmentDate">
-                            Appointment Date *
+                        <label for="scheduleDate">
+                            Select Schedule Date
                         </label>
 
                         <input
                             type="date"
-                            id="appointmentDate"
-                            required>
+                            id="scheduleDate">
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="dailyScheduleBody">
+
+                            <tr>
+                                <td colspan="4" style="text-align:center;">
+                                    Select a date to view appointments.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- APPOINTMENT FORM -->
+
+            <section
+                class="panel"
+                id="appointmentFormSection"
+                hidden>
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2 id="appointmentFormTitle">
+                            New Appointment
+                        </h2>
+
+                        <p>
+                            Enter the patient's appointment details.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn"
+                        id="closeAppointmentForm">
+                        Close
+                    </button>
+
+                </div>
+
+
+                <form id="appointmentForm">
+
+                    <input
+                        type="hidden"
+                        id="appointmentRecordId">
+
+
+                    <div class="form-grid">
+
+                        <!-- PATIENT -->
+
+                        <div class="full-field">
+
+                            <label for="appointmentPatient">
+                                Select Patient
+                            </label>
+
+                            <select
+                                id="appointmentPatient"
+                                required>
+
+                                <option value="">
+                                    Select a patient
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- DATE -->
+
+                        <div>
+
+                            <label for="appointmentDate">
+                                Appointment Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="appointmentDate"
+                                required>
+
+                        </div>
+
+
+                        <!-- TIME -->
+
+                        <div>
+
+                            <label for="appointmentTime">
+                                Appointment Time
+                            </label>
+
+                            <input
+                                type="time"
+                                id="appointmentTime"
+                                required>
+
+                        </div>
+
+
+                        <!-- REASON -->
+
+                        <div class="full-field">
+
+                            <label for="appointmentReason">
+                                Reason for Appointment
+                            </label>
+
+                            <input
+                                type="text"
+                                id="appointmentReason"
+                                placeholder="Enter appointment reason"
+                                required>
+
+                        </div>
+
+
+                        <!-- STATUS -->
+
+                        <div class="full-field">
+
+                            <label for="appointmentStatus">
+                                Appointment Status
+                            </label>
+
+                            <select
+                                id="appointmentStatus"
+                                required>
+
+                                <option value="Scheduled">
+                                    Scheduled
+                                </option>
+
+                                <option value="Confirmed">
+                                    Confirmed
+                                </option>
+
+                                <option value="Completed">
+                                    Completed
+                                </option>
+
+                                <option value="Cancelled">
+                                    Cancelled
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- NOTES -->
+
+                        <div class="full-field">
+
+                            <label for="appointmentNotes">
+                                Additional Notes
+                            </label>
+
+                            <textarea
+                                id="appointmentNotes"
+                                rows="4"
+                                placeholder="Enter additional notes">
+                            </textarea>
+
+                        </div>
 
                     </div>
 
 
-                    <!-- TIME -->
+                    <!-- FORM BUTTONS -->
+
+                    <div class="form-actions">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                            id="saveAppointment">
+                            Save Appointment
+                        </button>
+
+                        <button
+                            type="reset"
+                            class="btn"
+                            id="resetAppointment">
+                            Reset
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- APPOINTMENT RECORDS -->
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>Appointment Records</h2>
+
+                        <p>
+                            View and manage registered appointments.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- SEARCH AND FILTERS -->
+
+                <div class="form-grid">
 
                     <div>
 
-                        <label for="appointmentTime">
-                            Appointment Time *
+                        <label for="appointmentSearch">
+                            Search Appointments
                         </label>
 
                         <input
-                            type="time"
-                            id="appointmentTime"
-                            required>
+                            type="search"
+                            id="appointmentSearch"
+                            placeholder="Search patient or reason...">
 
                     </div>
 
-
-                    <!-- REASON -->
-
-                    <div class="full-field">
-
-                        <label for="appointmentReason">
-                            Reason for Appointment *
-                        </label>
-
-                        <input
-                            type="text"
-                            id="appointmentReason"
-                            placeholder="Enter appointment reason"
-                            maxlength="150"
-                            required>
-
-                    </div>
-
-
-                    <!-- STATUS -->
 
                     <div>
 
-                        <label for="appointmentStatus">
-                            Appointment Status
+                        <label for="appointmentStatusFilter">
+                            Filter by Status
                         </label>
 
-                        <select
-                            id="appointmentStatus"
-                            required>
+                        <select id="appointmentStatusFilter">
+
+                            <option value="">
+                                All Statuses
+                            </option>
 
                             <option value="Scheduled">
                                 Scheduled
@@ -320,205 +469,75 @@
                     </div>
 
 
-                    <!-- NOTES -->
-
                     <div class="full-field">
 
-                        <label for="appointmentNotes">
-                            Additional Notes
+                        <label for="appointmentDateFilter">
+                            Filter by Date
                         </label>
 
-                        <textarea
-                            id="appointmentNotes"
-                            rows="4"
-                            maxlength="1000"
-                            placeholder="Enter additional appointment notes">
-                        </textarea>
+                        <input
+                            type="date"
+                            id="appointmentDateFilter">
 
                     </div>
 
-
                 </div>
 
 
-                <!-- FORM ACTIONS -->
+                <!-- APPOINTMENTS TABLE -->
 
-                <div class="form-actions">
+                <div class="table-wrap">
 
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                        id="saveAppointment">
+                    <table>
 
-                        Save Appointment
+                        <thead>
 
-                    </button>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
 
-                    <button
-                        type="reset"
-                        class="btn"
-                        id="resetAppointment">
+                        </thead>
 
-                        Reset
+                        <tbody id="appointmentTableBody">
 
-                    </button>
+                            <tr>
+                                <td colspan="6" style="text-align:center;">
+                                    Loading appointments...
+                                </td>
+                            </tr>
 
-                </div>
+                        </tbody>
 
-            </form>
-
-        </section>
-
-
-        <!-- APPOINTMENTS TABLE -->
-
-        <section class="panel">
-
-            <div class="panel-header">
-
-                <div>
-                    <h2>Appointment Records</h2>
-
-                    <p>
-                        View and manage registered appointments.
-                    </p>
-                </div>
-
-            </div>
-
-
-            <!-- SEARCH AND FILTERS -->
-
-            <div class="form-grid">
-
-                <div class="full-field">
-
-                    <label for="appointmentSearch">
-                        Search Appointments
-                    </label>
-
-                    <input
-                        type="search"
-                        id="appointmentSearch"
-                        placeholder="Search patient or appointment reason...">
+                    </table>
 
                 </div>
 
-
-                <div>
-
-                    <label for="appointmentStatusFilter">
-                        Filter by Status
-                    </label>
-
-                    <select id="appointmentStatusFilter">
-
-                        <option value="">All Statuses</option>
-
-                        <option value="Scheduled">
-                            Scheduled
-                        </option>
-
-                        <option value="Confirmed">
-                            Confirmed
-                        </option>
-
-                        <option value="Completed">
-                            Completed
-                        </option>
-
-                        <option value="Cancelled">
-                            Cancelled
-                        </option>
-
-                    </select>
-
-                </div>
+            </section>
 
 
-                <div>
+            <!-- FOOTER -->
 
-                    <label for="appointmentDateFilter">
-                        Filter by Date
-                    </label>
+            <footer class="footer">
 
-                    <input
-                        type="date"
-                        id="appointmentDateFilter">
+                <p>
+                    &copy; 2026 ClinicCare. All rights reserved.
+                </p>
 
-                </div>
+            </footer>
 
-            </div>
-
-
-            <!-- TABLE -->
-
-            <div class="table-wrap">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>Patient</th>
-
-                            <th>Date</th>
-
-                            <th>Time</th>
-
-                            <th>Reason</th>
-
-                            <th>Status</th>
-
-                            <th>Actions</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody id="appointmentTableBody">
-
-                        <tr>
-
-                            <td colspan="6" style="text-align:center;">
-
-                                Loading appointments...
-
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-
-        <!-- FOOTER -->
-
-        <footer class="footer">
-
-            <p>
-                © 2026 ClinicCare. All rights reserved.
-            </p>
-
-            <p>
-                Clinic Management System
-            </p>
-
-        </footer>
+        </div>
 
     </main>
 
 </div>
 
 
-<!-- JAVASCRIPT FILES -->
+<!-- SUPABASE AND APPLICATION SCRIPTS -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -533,4 +552,4 @@
 <script src="appointments.js"></script>
 
 </body>
-              </html>
+            </html>
