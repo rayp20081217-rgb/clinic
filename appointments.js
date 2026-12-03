@@ -1,3 +1,4 @@
+alert("Appointments JavaScript is loading!");
 document.addEventListener("DOMContentLoaded", () => {
 
     // ==========================================
