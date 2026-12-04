@@ -814,7 +814,57 @@ document.addEventListener("DOMContentLoaded", () => {
         appointmentPatient.value =
             String(appointment.patient_id);
 
-        document.getElementById("appointmentDate").value =
+ElementById("appointmentDate").value =
             appointment.appointment_date;
+                document.getElementById("appointmentTime").value =
+            appointment.appointment_time;
+
+        document.getElementById("appointmentReason").value =
+            appointment.reason;
+
+        document.getElementById("appointmentStatus").value =
+            appointment.status;
+
+        document.getElementById("appointmentNotes").value =
+            appointment.notes || "";
+
+        document.getElementById("appointmentFormTitle").textContent =
+            "Edit Appointment";
+
+        showAppointmentForm();
+
+    });
+
+    // ==========================================
+    // 15. SEARCH AND FILTERS
+    // ==========================================
+
+    appointmentSearch.addEventListener("input", renderAppointments);
+
+    appointmentStatusFilter.addEventListener("change", renderAppointments);
+
+    appointmentDateFilter.addEventListener("change", renderAppointments);
+
+    scheduleDate.addEventListener("change", renderDailySchedule);
+
+    // ==========================================
+    // 16. INITIALIZE PAGE
+    // ==========================================
+
+    async function initializeAppointments() {
+
+        scheduleDate.value = getToday();
+
+        const patientsLoaded = await loadPatients();
+
+        if (!patientsLoaded) return;
+
+        await loadAppointments();
+
+    }
+
+    initializeAppointments();
+
+});
 
   
