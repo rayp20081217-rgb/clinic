@@ -500,7 +500,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const selectedDate = scheduleDate.value;
 
-        if (!selected
+        if (!selectedDate) {
 
             dailyScheduleBody.innerHTML = `
                 <tr>
