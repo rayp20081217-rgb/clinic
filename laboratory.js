@@ -1,3 +1,5 @@
+alert("ClinicCare Laboratory JavaScript is loading!");
+
 document.addEventListener("DOMContentLoaded", () => {
 
     // ==========================================
@@ -7,8 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const supabase = window.clinicCareSupabase;
 
     if (!supabase) {
-        console.error("ClinicCare Supabase connection not found.");
-        alert("Database connection failed. Please refresh the page.");
+        console.error("Supabase connection not found.");
+        alert("Database connection failed. Check supabase-client.js.");
         return;
     }
 
@@ -16,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. HTML ELEMENTS
     // ==========================================
 
-    const elements = {
+    const el = {
         totalTests: document.getElementById("totalTests"),
         pendingTests: document.getElementById("pendingTests"),
         processingTests: document.getElementById("processingTests"),
@@ -50,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 3. CHECK REQUIRED ELEMENTS
     // ==========================================
 
-    const requiredElements = [
+    const required = [
         "openLabForm",
         "closeLabForm",
         "labFormSection",
@@ -63,16 +65,16 @@ document.addEventListener("DOMContentLoaded", () => {
         "labTableBody"
     ];
 
-    for (const name of requiredElements) {
-        if (!elements[name]) {
-            console.error(`Missing laboratory HTML element: ${name}`);
-            alert(`Laboratory page error: ${name} was not found.`);
+    for (const name of required) {
+        if (!el[name]) {
+            console.error("Missing HTML element:", name);
+            alert("Laboratory HTML is missing: " + name);
             return;
         }
     }
 
     // ==========================================
-    // 4. APPLICATION DATA
+    // 4. DATA
     // ==========================================
 
     let patients = [];
@@ -83,17 +85,13 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => {
-            const entities = {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            };
-
-            return entities[character];
-        });
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
     }
 
     function formatDate(value) {
@@ -101,11 +99,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) {
-            return "Not recorded";
-        }
-
-        return date.toLocaleDateString();
+        return Number.isNaN(date.getTime())
+            ? "Not recorded"
+            : date.toLocaleDateString();
     }
 
     function formatDateTime(value) {
@@ -113,38 +109,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) {
-            return "Not recorded";
-        }
-
-        return date.toLocaleString();
-    }
-
-    function showLabForm() {
-        elements.labFormSection.style.display = "block";
-
-        elements.labFormSection.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }
-
-    function hideLabForm() {
-        elements.labFormSection.style.display = "none";
-        elements.labForm.reset();
-
-        if (elements.labRecordId) {
-            elements.labRecordId.value = "";
-        }
-
-        if (elements.labFormTitle) {
-            elements.labFormTitle.textContent = "New Laboratory Test";
-        }
-
-        if (elements.saveLab) {
-            elements.saveLab.disabled = false;
-            elements.saveLab.textContent = "Save Test";
-        }
+        return Number.isNaN(date.getTime())
+            ? "Not recorded"
+            : date.toLocaleString();
     }
 
     function getPatient(patientId) {
@@ -153,7 +120,30 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    function getStatusClass(status) {
+    function showForm() {
+        el.labFormSection.style.display = "block";
+
+        el.labFormSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    function hideForm() {
+        el.labFormSection.style.display = "none";
+        el.labForm.reset();
+
+        el.labRecordId.value = "";
+
+        if (el.labFormTitle) {
+            el.labFormTitle.textContent = "New Laboratory Test";
+        }
+
+        el.saveLab.disabled = false;
+        el.saveLab.textContent = "Save Test";
+    }
+
+    function statusClass(status) {
         const classes = {
             "Pending": "warning",
             "Sample Collected": "info",
@@ -170,6 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     async function loadPatients() {
+
         const { data, error } = await supabase
             .from("patients")
             .select("id, full_name, patient_number")
@@ -177,13 +168,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (error) {
             console.error("Patient loading error:", error);
-            alert("Unable to load patients.");
+            alert("Unable to load patients: " + error.message);
             return;
         }
 
         patients = data || [];
 
-        elements.labPatient.innerHTML = `
+        el.labPatient.innerHTML = `
             <option value="">Select Patient</option>
             ${patients.map(patient => `
                 <option value="${escapeHTML(patient.id)}">
@@ -195,11 +186,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // 7. LOAD LABORATORY TESTS
+    // 7. LOAD LABORATORY RECORDS
     // ==========================================
 
     async function loadLabTests() {
-        elements.labTableBody.innerHTML = `
+
+        el.labTableBody.innerHTML = `
             <tr>
                 <td colspan="7">Loading laboratory records...</td>
             </tr>
@@ -213,7 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (error) {
             console.error("Laboratory loading error:", error);
 
-            elements.labTableBody.innerHTML = `
+            el.labTableBody.innerHTML = `
                 <tr>
                     <td colspan="7">Unable to load laboratory records.</td>
                 </tr>
@@ -229,10 +221,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // 8. UPDATE STATISTICS
+    // 8. STATISTICS
     // ==========================================
 
     function updateStatistics() {
+
         const total = labTests.length;
 
         const pending = labTests.filter(
@@ -249,21 +242,10 @@ document.addEventListener("DOMContentLoaded", () => {
             test => test.status === "Completed"
         ).length;
 
-        if (elements.totalTests) {
-            elements.totalTests.textContent = total;
-        }
-
-        if (elements.pendingTests) {
-            elements.pendingTests.textContent = pending;
-        }
-
-        if (elements.processingTests) {
-            elements.processingTests.textContent = processing;
-        }
-
-        if (elements.completedTests) {
-            elements.completedTests.textContent = completed;
-        }
+        if (el.totalTests) el.totalTests.textContent = total;
+        if (el.pendingTests) el.pendingTests.textContent = pending;
+        if (el.processingTests) el.processingTests.textContent = processing;
+        if (el.completedTests) el.completedTests.textContent = completed;
     }
 
     // ==========================================
@@ -271,77 +253,56 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     function renderLabTests() {
-        const searchTerm = (
-            elements.labSearch?.value || ""
-        ).toLowerCase().trim();
 
-        const selectedStatus =
-            elements.labStatusFilter?.value || "";
+        const search = (el.labSearch?.value || "")
+            .toLowerCase()
+            .trim();
 
-        const filteredTests = labTests.filter(test => {
+        const selectedStatus = el.labStatusFilter?.value || "";
+
+        const filtered = labTests.filter(test => {
 
             const patient = getPatient(test.patient_id);
-
             const patientName = patient?.full_name || "";
             const testName = test.test_name || "";
 
             const matchesSearch =
-                patientName.toLowerCase().includes(searchTerm) ||
-                testName.toLowerCase().includes(searchTerm);
+                patientName.toLowerCase().includes(search) ||
+                testName.toLowerCase().includes(search);
 
             const matchesStatus =
-                !selectedStatus ||
-                test.status === selectedStatus;
+                !selectedStatus || test.status === selectedStatus;
 
             return matchesSearch && matchesStatus;
         });
 
-        if (filteredTests.length === 0) {
-            elements.labTableBody.innerHTML = `
+        if (!filtered.length) {
+            el.labTableBody.innerHTML = `
                 <tr>
-                    <td colspan="7">
-                        No laboratory records found.
-                    </td>
+                    <td colspan="7">No laboratory records found.</td>
                 </tr>
             `;
-
             return;
         }
 
-        elements.labTableBody.innerHTML = filteredTests.map(test => {
+        el.labTableBody.innerHTML = filtered.map(test => {
 
             const patient = getPatient(test.patient_id);
 
-            const patientName =
-                patient?.full_name || "Unknown Patient";
-
-            const statusClass = getStatusClass(test.status);
-
             return `
                 <tr>
+                    <td>${escapeHTML(patient?.full_name || "Unknown Patient")}</td>
+
+                    <td>${escapeHTML(test.test_name)}</td>
+
+                    <td>${escapeHTML(test.category)}</td>
+
+                    <td>${escapeHTML(test.sample_type || "Not specified")}</td>
+
+                    <td>${escapeHTML(formatDate(test.request_date))}</td>
 
                     <td>
-                        ${escapeHTML(patientName)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(test.test_name)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(test.category)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(test.sample_type || "Not specified")}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(formatDate(test.request_date))}
-                    </td>
-
-                    <td>
-                        <span class="tag ${statusClass}">
+                        <span class="tag ${statusClass(test.status)}">
                             ${escapeHTML(test.status)}
                         </span>
                     </td>
@@ -366,10 +327,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         </div>
                     </td>
-
                 </tr>
             `;
-
         }).join("");
     }
 
@@ -377,68 +336,56 @@ document.addEventListener("DOMContentLoaded", () => {
     // 10. OPEN NEW TEST FORM
     // ==========================================
 
-    elements.openLabForm.addEventListener("click", () => {
+    el.openLabForm.addEventListener("click", () => {
 
-        elements.labForm.reset();
+        el.labForm.reset();
+        el.labRecordId.value = "";
 
-        if (elements.labRecordId) {
-            elements.labRecordId.value = "";
+        if (el.labFormTitle) {
+            el.labFormTitle.textContent = "New Laboratory Test";
         }
 
-        if (elements.labFormTitle) {
-            elements.labFormTitle.textContent = "New Laboratory Test";
-        }
+        el.saveLab.textContent = "Save Test";
 
-        if (elements.saveLab) {
-            elements.saveLab.textContent = "Save Test";
-        }
-
-        showLabForm();
+        showForm();
     });
 
     // ==========================================
-    // 11. CLOSE TEST FORM
+    // 11. CLOSE FORM
     // ==========================================
 
-    elements.closeLabForm.addEventListener("click", hideLabForm);
+    el.closeLabForm.addEventListener("click", hideForm);
 
     // ==========================================
-    // 12. RESET TEST FORM
+    // 12. RESET FORM
     // ==========================================
 
-    if (elements.resetLab) {
-        elements.resetLab.addEventListener("click", () => {
+    if (el.resetLab) {
+        el.resetLab.addEventListener("click", () => {
 
-            elements.labForm.reset();
+            el.labForm.reset();
+            el.labRecordId.value = "";
 
-            if (elements.labRecordId) {
-                elements.labRecordId.value = "";
+            if (el.labFormTitle) {
+                el.labFormTitle.textContent = "New Laboratory Test";
             }
 
-            if (elements.labFormTitle) {
-                elements.labFormTitle.textContent = "New Laboratory Test";
-            }
-
-            if (elements.saveLab) {
-                elements.saveLab.textContent = "Save Test";
-            }
+            el.saveLab.textContent = "Save Test";
         });
     }
 
     // ==========================================
-    // 13. EDIT LABORATORY TEST
+    // 13. EDIT TEST
     // ==========================================
 
-    elements.labTableBody.addEventListener("click", event => {
+    el.labTableBody.addEventListener("click", event => {
 
-        const editButton = event.target.closest(".edit-lab");
+        const button = event.target.closest(".edit-lab");
 
-        if (!editButton) return;
-
-        const testId = editButton.dataset.id;
+        if (!button) return;
 
         const test = labTests.find(
-            item => String(item.id) === String(testId)
+            item => String(item.id) === String(button.dataset.id)
         );
 
         if (!test) {
@@ -446,55 +393,51 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        elements.labRecordId.value = test.id;
-        elements.labPatient.value = test.patient_id;
-        elements.labTestName.value = test.test_name || "";
-        elements.labCategory.value = test.category || "";
+        el.labRecordId.value = test.id;
+        el.labPatient.value = test.patient_id;
+        el.labTestName.value = test.test_name || "";
+        el.labCategory.value = test.category || "";
+        el.labStatus.value = test.status || "Pending";
 
-        if (elements.labSampleType) {
-            elements.labSampleType.value = test.sample_type || "";
+        if (el.labSampleType) {
+            el.labSampleType.value = test.sample_type || "";
         }
 
-        elements.labStatus.value = test.status || "Pending";
-
-        if (elements.labResult) {
-            elements.labResult.value = test.result || "";
+        if (el.labResult) {
+            el.labResult.value = test.result || "";
         }
 
-        if (elements.labReferenceRange) {
-            elements.labReferenceRange.value =
-                test.reference_range || "";
+        if (el.labReferenceRange) {
+            el.labReferenceRange.value = test.reference_range || "";
         }
 
-        if (elements.labNotes) {
-            elements.labNotes.value = test.notes || "";
+        if (el.labNotes) {
+            el.labNotes.value = test.notes || "";
         }
 
-        if (elements.labFormTitle) {
-            elements.labFormTitle.textContent = "Edit Laboratory Test";
+        if (el.labFormTitle) {
+            el.labFormTitle.textContent = "Edit Laboratory Test";
         }
 
-        if (elements.saveLab) {
-            elements.saveLab.textContent = "Update Test";
-        }
+        el.saveLab.textContent = "Update Test";
 
-        showLabForm();
+        showForm();
     });
 
     // ==========================================
-    // 14. SAVE OR UPDATE LABORATORY TEST
+    // 14. SAVE OR UPDATE TEST
     // ==========================================
 
-    elements.labForm.addEventListener("submit", async event => {
+    el.labForm.addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        const patientId = elements.labPatient.value;
-        const testName = elements.labTestName.value.trim();
-        const category = elements.labCategory.value.trim();
-        const status = elements.labStatus.value;
+        const patientId = el.labPatient.value;
+        const testName = el.labTestName.value.trim();
+        const category = el.labCategory.value.trim();
+        const status = el.labStatus.value;
 
-        const result = elements.labResult?.value.trim() || "";
+        const result = el.labResult?.value.trim() || "";
 
         if (!patientId || !testName || !category || !status) {
             alert("Please complete all required fields.");
@@ -502,7 +445,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (status === "Completed" && !result) {
-            alert("Please enter the laboratory result before completing the test.");
+            alert("Enter the result before completing the test.");
             return;
         }
 
@@ -516,81 +459,81 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const recordId = elements.labRecordId?.value || "";
+        const recordId = el.labRecordId.value;
 
-        const completedAt =
-            status === "Completed"
-                ? (
-                    labTests.find(test => String(test.id) === String(recordId))?.completed_at
-                    || new Date().toISOString()
-                )
-                : null;
+        const existingTest = labTests.find(
+            test => String(test.id) === String(recordId)
+        );
+
+        const completedAt = status === "Completed"
+            ? (existingTest?.completed_at || new Date().toISOString())
+            : null;
 
         const testData = {
             patient_id: Number(patientId),
             test_name: testName,
             category: category,
-            sample_type: elements.labSampleType?.value.trim() || null,
+            sample_type: el.labSampleType?.value.trim() || null,
             status: status,
             result: result || null,
-            reference_range:
-                elements.labReferenceRange?.value.trim() || null,
-            notes: elements.labNotes?.value.trim() || null,
+            reference_range: el.labReferenceRange?.value.trim() || null,
+            notes: el.labNotes?.value.trim() || null,
             updated_at: new Date().toISOString(),
             completed_at: completedAt
         };
 
-        elements.saveLab.disabled = true;
-        elements.saveLab.textContent = "Saving...";
+        el.saveLab.disabled = true;
+        el.saveLab.textContent = "Saving...";
 
         let response;
 
-        if (recordId) {
+        try {
 
-            response = await supabase
-                .from("lab_tests")
-                .update(testData)
-                .eq("id", recordId);
+            if (recordId) {
 
-        } else {
+                response = await supabase
+                    .from("lab_tests")
+                    .update(testData)
+                    .eq("id", recordId);
 
-            response = await supabase
-                .from("lab_tests")
-                .insert({
-                    ...testData,
-                    requested_by: user.id
-                });
-        }
+            } else {
 
-        if (response.error) {
+                response = await supabase
+                    .from("lab_tests")
+                    .insert({
+                        ...testData,
+                        requested_by: user.id
+                    });
+            }
 
-            console.error("Laboratory save error:", response.error);
+            if (response.error) {
+                throw response.error;
+            }
 
             alert(
-                "Unable to save laboratory test: " +
-                response.error.message
+                recordId
+                    ? "Laboratory test updated successfully."
+                    : "Laboratory test saved successfully."
             );
 
-            elements.saveLab.disabled = false;
-            elements.saveLab.textContent =
-                recordId ? "Update Test" : "Save Test";
+            hideForm();
+            await loadLabTests();
 
-            return;
+        } catch (error) {
+
+            console.error("Laboratory save error:", error);
+
+            alert("Unable to save test: " + error.message);
+
+            el.saveLab.disabled = false;
+            el.saveLab.textContent = recordId
+                ? "Update Test"
+                : "Save Test";
         }
-
-        alert(
-            recordId
-                ? "Laboratory test updated successfully."
-                : "Laboratory test saved successfully."
-        );
-
-        hideLabForm();
-
-        await loadLabTests();
     });
 
     // ==========================================
-    // 15. GENERATE PRINTABLE LABORATORY REPORT
+    // 15. PRINTABLE LABORATORY REPORT
     // ==========================================
 
     function printLabReport(testId) {
@@ -604,8 +547,8 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (test.status !== "Completed") {
-            alert("Only completed laboratory tests can be reported.");
+        if (test.status !== "Completed" || !test.result) {
+            alert("Only completed tests with recorded results can be reported.");
             return;
         }
 
@@ -616,11 +559,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (!test.result) {
-            alert("This test does not have a recorded result.");
-            return;
-        }
-
         const reportWindow = window.open(
             "",
             "_blank",
@@ -628,53 +566,42 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (!reportWindow) {
-            alert("Please allow pop-ups to print laboratory reports.");
+            alert("Please allow pop-ups to print the report.");
             return;
         }
 
-        const reportHTML = `
+        const report = `
             <!DOCTYPE html>
             <html lang="en">
-
             <head>
-
                 <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-                <meta name="viewport"
-                      content="width=device-width, initial-scale=1.0">
-
-                <title>Laboratory Report - ClinicCare</title>
+                <title>ClinicCare Laboratory Report</title>
 
                 <style>
-
                     body {
                         font-family: Arial, sans-serif;
-                        margin: 40px;
+                        margin: 35px;
                         color: #1c2923;
                     }
 
                     .report {
                         max-width: 800px;
                         margin: auto;
+                        padding: 30px;
                         border: 1px solid #dce5df;
-                        padding: 35px;
                     }
 
-                    .header {
+                    header {
                         text-align: center;
                         border-bottom: 3px solid #146c43;
                         padding-bottom: 20px;
-                        margin-bottom: 25px;
                     }
 
-                    .header h1 {
+                    header h1 {
                         color: #146c43;
                         margin-bottom: 5px;
-                    }
-
-                    .header p {
-                        margin: 5px;
-                        color: #718078;
                     }
 
                     h2 {
@@ -686,15 +613,74 @@ document.addEventListener("DOMContentLoaded", () => {
                     table {
                         width: 100%;
                         border-collapse: collapse;
-                        margin-top: 12px;
                     }
 
                     td {
-                        padding: 12px;
                         border: 1px solid #e2e9e4;
+                        padding: 12px;
                     }
 
                     td:first-child {
                         width: 35%;
                         font-weight: bold;
-                      
+                        background: #f3f8f5;
+                    }
+
+                    .result {
+                        background: #f3f8f5;
+                        border-left: 4px solid #146c43;
+                        padding: 18px;
+                        white-space: pre-wrap;
+                    }
+
+                    footer {
+                        margin-top: 35px;
+                        padding-top: 15px;
+                        border-top: 1px solid #ddd;
+                        text-align: center;
+                        font-size: 12px;
+                        color: #718078;
+                    }
+
+                    .print-button {
+                        display: block;
+                        margin: 25px auto;
+                        padding: 12px 25px;
+                        background: #146c43;
+                        color: white;
+                        border: none;
+                        border-radius: 6px;
+                        cursor: pointer;
+                    }
+
+                    @media print {
+                        body {
+                            margin: 0;
+                        }
+
+                        .report {
+                            border: none;
+                        }
+
+                        .print-button {
+                            display: none;
+                        }
+                    }
+                </style>
+            </head>
+
+            <body>
+                <div class="report">
+
+                    <header>
+                        <h1>ClinicCare</h1>
+                        <p>Laboratory Department</p>
+                        <p>Laboratory Test Report</p>
+                    </header>
+
+                    <h2>Patient Information</h2>
+
+                    <table>
+                        <tr>
+                            <td>Patient Name</td>
+                            <td>${escapeHTML(patient.full_name)}</
