@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
     // ==========================================
@@ -250,7 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // 9. RENDER LABORATORY RECORDS
+    // 9. DISPLAY LABORATORY RECORDS
     // ==========================================
 
     function renderLabTests() {
@@ -346,7 +346,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join("");
     }
 
-    // ==========================================
+    // PART 1 ENDS HERE.
+    // PART 2 WILL CONTINUE FROM THIS POINT.// ==========================================
     // 10. OPEN NEW TEST FORM
     // ==========================================
 
@@ -714,4 +715,143 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <table>
             <tr>
-                <td>T
+                <td>Test Name</td>
+                <td>${escapeHTML(test.test_name)}</td>
+            </tr>
+
+            <tr>
+                <td>Category</td>
+                <td>${escapeHTML(test.category)}</td>
+            </tr>
+
+            <tr>
+                <td>Sample Type</td>
+                <td>${escapeHTML(test.sample_type || "Not recorded")}</td>
+            </tr>
+
+            <tr>
+                <td>Request Date</td>
+                <td>${escapeHTML(formatDateTime(test.request_date))}</td>
+            </tr>
+
+            <tr>
+                <td>Completion Date</td>
+                <td>${escapeHTML(formatDateTime(test.completed_at))}</td>
+            </tr>
+
+            <tr>
+                <td>Status</td>
+                <td>${escapeHTML(test.status)}</td>
+            </tr>
+        </table>
+
+        <h2>Recorded Result</h2>
+
+        <div class="result">
+            ${escapeHTML(test.result)}
+        </div>
+
+        <h2>Reference Range</h2>
+
+        <div class="result">
+            ${escapeHTML(test.reference_range || "Not recorded")}
+        </div>
+
+        <h2>Additional Notes</h2>
+
+        <div class="result">
+            ${escapeHTML(test.notes || "No additional notes")}
+        </div>
+
+        <footer>
+            <p>ClinicCare Laboratory Department</p>
+
+            <p>
+                Generated on:
+                ${escapeHTML(formatDateTime(new Date().toISOString()))}
+            </p>
+
+            <p>
+                This report displays recorded information.
+                Results must be reviewed by qualified laboratory personnel.
+            </p>
+        </footer>
+
+        <button
+            class="print-button"
+            onclick="window.print()">
+            Print / Save as PDF
+        </button>
+
+    </div>
+</body>
+</html>
+        `;
+
+        reportWindow.document.open();
+        reportWindow.document.write(report);
+        reportWindow.document.close();
+    }
+
+    // ==========================================
+    // 16. REPORT BUTTON
+    // ==========================================
+
+    el.labTableBody.addEventListener("click", event => {
+        const button = event.target.closest(".print-lab");
+
+        if (!button) return;
+
+        printLabReport(button.dataset.id);
+    });
+
+    // ==========================================
+    // 17. SEARCH
+    // ==========================================
+
+    if (el.labSearch) {
+        el.labSearch.addEventListener("input", renderLabTests);
+    }
+
+    // ==========================================
+    // 18. STATUS FILTER
+    // ==========================================
+
+    if (el.labStatusFilter) {
+        el.labStatusFilter.addEventListener(
+            "change",
+            renderLabTests
+        );
+    }
+
+    // ==========================================
+    // 19. INITIALIZE LABORATORY
+    // ==========================================
+
+    async function initializeLaboratory() {
+        try {
+            hideForm();
+
+            await loadPatients();
+            await loadLabTests();
+
+            console.log(
+                "ClinicCare Laboratory initialized successfully."
+            );
+
+        } catch (error) {
+            console.error(
+                "Laboratory initialization error:",
+                error
+            );
+
+            alert(
+                "Laboratory initialization failed: " +
+                (error.message || "Unknown error")
+            );
+        }
+    }
+
+    initializeLaboratory();
+
+});
