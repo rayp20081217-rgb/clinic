@@ -475,7 +475,8 @@ document.addEventListener("DOMContentLoaded", () => {
         el.outstandingBalance.textContent = money(outstanding);
     }
 
-    // ==========================================
+    // =========================================
+    =========================================
     // 16. DISPLAY INVOICES
     // ==========================================
 
@@ -517,77 +518,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 </tr>
             `;
             return;
-        }
-
-        el.billingTableBody.innerHTML = filtered.map(invoice => {
-            const patient = getPatient(invoice.patient_id);
-
-            const total = Number(invoice.total_amount || 0);
-            const paid = Number(invoice.amount_paid || 0);
-            const balance = Math.max(0, total - paid);
-
-            return `
-                <tr>
-                    <td>${escapeHTML(invoice.invoice_number)}</td>
-
-                    <td>
-                        ${escapeHTML(
-                            patient?.full_name || "Unknown Patient"
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(formatDate(invoice.invoice_date))}
-                    </td>
-
-                    <td>${money(total)}</td>
-                    <td>${money(paid)}</td>
-                    <td>${money(balance)}</td>
-
-                    <td>
-                        <span class="tag ${statusClass(invoice.status)}">
-                            ${escapeHTML(invoice.status)}
-                        </span>
-                    </td>
-
-                    <td>
-                        <button
-                            type="button"
-                            class="btn view-invoice"
-                            data-id="${escapeHTML(invoice.id)}">
-                            View
-                        </button>
-
-                        ${
-                            invoice.status !== "Paid" &&
-                            invoice.status !== "Cancelled"
-                            ? `
-                                <button
-                                    type="button"
-                                    class="btn btn-primary pay-invoice"
-                                    data-id="${escapeHTML(invoice.id)}">
-                                    Pay
-                                </button>
-                            `
-                            : ""
-                        }
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-${
-    invoice.status === "Unpaid"
-    ? `
-        <button
-            type="button"
-            class="btn cancel-invoice"
-            data-id="${escapeHTML(invoice.id)}">
-            Cancel
-        </button>
-    `
-    : ""
-};
+                          }
+                          
     // ==========================================
     // 17. RESET INVOICE FORM
     // ==========================================
