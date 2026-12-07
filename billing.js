@@ -369,4 +369,313 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
     // END OF PART 1
     // PART 2 CONTINUES BELOW
-    // ========================================== 
+    // ==========================================
+    // 12. LOAD PATIENTS
+    // ==========================================
+
+    async function loadPatients() {
+        const { data, error } = await supabase
+            .from("patients")
+            .select("id, full_name, patient_number")
+            .order("full_name", { ascending: true });
+
+        if (error) throw error;
+
+        patients = data || [];
+
+        el.invoicePatient.innerHTML = `
+            <option value="">Select Patient</option>
+
+            ${patients.map(patient => `
+                <option value="${escapeHTML(patient.id)}">
+                    ${escapeHTML(patient.full_name)}
+                    (${escapeHTML(patient.patient_number || "No number")})
+                </option>
+            `).join("")}
+        `;
+    }
+
+    // ==========================================
+    // 13. LOAD PAYMENTS
+    // ==========================================
+
+    async function loadPayments() {
+        const { data, error } = await supabase
+            .from("billing_payments")
+            .select("*")
+            .order("payment_date", { ascending: false });
+
+        if (error) throw error;
+
+        payments = data || [];
+    }
+
+    // ==========================================
+    // 14. LOAD INVOICES
+    // ==========================================
+
+    async function loadInvoices() {
+        const { data, error } = await supabase
+            .from("billing_invoices")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        invoices = data || [];
+
+        await loadPayments();
+
+        updateStatistics();
+        renderInvoices();
+        updatePaymentInvoiceOptions();
+    }
+
+    // ==========================================
+    // 15. UPDATE STATISTICS
+    // ==========================================
+
+    function updateStatistics() {
+        const activeInvoices = invoices.filter(
+            invoice => invoice.status !== "Cancelled"
+        );
+
+        const totalBilled = activeInvoices.reduce(
+            (sum, invoice) =>
+                sum + Number(invoice.total_amount || 0),
+            0
+        );
+
+        const totalPayments = payments
+            .filter(payment =>
+                activeInvoices.some(
+                    invoice => invoice.id === payment.invoice_id
+                )
+            )
+            .reduce(
+                (sum, payment) =>
+                    sum + Number(payment.amount || 0),
+                0
+            );
+
+        const outstanding = activeInvoices.reduce(
+            (sum, invoice) => {
+                const balance =
+                    Number(invoice.total_amount || 0) -
+                    Number(invoice.amount_paid || 0);
+
+                return sum + Math.max(0, balance);
+            },
+            0
+        );
+
+        el.totalInvoices.textContent = activeInvoices.length;
+        el.totalBilled.textContent = money(totalBilled);
+        el.totalPayments.textContent = money(totalPayments);
+        el.outstandingBalance.textContent = money(outstanding);
+    }
+
+    // ==========================================
+    // 16. DISPLAY INVOICES
+    // ==========================================
+
+    function renderInvoices() {
+        const search = (el.billingSearch?.value || "")
+            .toLowerCase()
+            .trim();
+
+        const selectedStatus =
+            el.billingStatusFilter?.value || "";
+
+        const filtered = invoices.filter(invoice => {
+            const patient = getPatient(invoice.patient_id);
+
+            const patientName = String(
+                patient?.full_name || ""
+            ).toLowerCase();
+
+            const invoiceNumber = String(
+                invoice.invoice_number || ""
+            ).toLowerCase();
+
+            return (
+                (
+                    patientName.includes(search) ||
+                    invoiceNumber.includes(search)
+                ) &&
+                (
+                    !selectedStatus ||
+                    invoice.status === selectedStatus
+                )
+            );
+        });
+
+        if (!filtered.length) {
+            el.billingTableBody.innerHTML = `
+                <tr>
+                    <td colspan="8">No invoices found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        el.billingTableBody.innerHTML = filtered.map(invoice => {
+            const patient = getPatient(invoice.patient_id);
+
+            const total = Number(invoice.total_amount || 0);
+            const paid = Number(invoice.amount_paid || 0);
+            const balance = Math.max(0, total - paid);
+
+            return `
+                <tr>
+                    <td>${escapeHTML(invoice.invoice_number)}</td>
+
+                    <td>
+                        ${escapeHTML(
+                            patient?.full_name || "Unknown Patient"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(formatDate(invoice.invoice_date))}
+                    </td>
+
+                    <td>${money(total)}</td>
+                    <td>${money(paid)}</td>
+                    <td>${money(balance)}</td>
+
+                    <td>
+                        <span class="tag ${statusClass(invoice.status)}">
+                            ${escapeHTML(invoice.status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="btn view-invoice"
+                            data-id="${escapeHTML(invoice.id)}">
+                            View
+                        </button>
+
+                        ${
+                            invoice.status !== "Paid" &&
+                            invoice.status !== "Cancelled"
+                            ? `
+                                <button
+                                    type="button"
+                                    class="btn btn-primary pay-invoice"
+                                    data-id="${escapeHTML(invoice.id)}">
+                                    Pay
+                                </button>
+                            `
+                            : ""
+                        }
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    // ==========================================
+    // 17. RESET INVOICE FORM
+    // ==========================================
+
+    function resetInvoiceForm() {
+        el.invoiceForm.reset();
+
+        el.invoiceRecordId.value = "";
+
+        invoiceItems = [];
+
+        const today = new Date().toISOString().split("T")[0];
+
+        el.invoiceDate.value = today;
+        el.invoiceDiscount.value = "0";
+        el.invoiceTax.value = "0";
+
+        el.invoiceNumber.value = "INV-" + Date.now();
+
+        el.invoiceFormTitle.textContent = "Create New Invoice";
+
+        el.saveInvoice.disabled = false;
+        el.saveInvoice.textContent = "Save Invoice";
+
+        renderInvoiceItems();
+    }
+
+    // ==========================================
+    // 18. OPEN AND CLOSE INVOICE FORM
+    // ==========================================
+
+    el.openInvoiceForm.addEventListener("click", () => {
+        resetInvoiceForm();
+
+        hideSection(el.paymentFormSection);
+        showSection(el.invoiceFormSection);
+    });
+
+    el.closeInvoiceForm.addEventListener("click", () => {
+        hideSection(el.invoiceFormSection);
+        resetInvoiceForm();
+    });
+
+    el.resetInvoice.addEventListener("click", () => {
+        setTimeout(resetInvoiceForm, 0);
+    });
+
+    // ==========================================
+    // 19. UPDATE PAYMENT INVOICE OPTIONS
+    // ==========================================
+
+    function updatePaymentInvoiceOptions() {
+        const payable = invoices.filter(invoice =>
+            invoice.status !== "Paid" &&
+            invoice.status !== "Cancelled"
+        );
+
+        el.paymentInvoice.innerHTML = `
+            <option value="">Select Invoice</option>
+
+            ${payable.map(invoice => {
+                const patient = getPatient(invoice.patient_id);
+
+                const balance = Math.max(
+                    0,
+                    Number(invoice.total_amount || 0) -
+                    Number(invoice.amount_paid || 0)
+                );
+
+                return `
+                    <option value="${escapeHTML(invoice.id)}">
+                        ${escapeHTML(invoice.invoice_number)}
+                        - ${escapeHTML(
+                            patient?.full_name || "Unknown"
+                        )}
+                        - Balance: ${escapeHTML(money(balance))}
+                    </option>
+                `;
+            }).join("")}
+        `;
+    }
+
+    // ==========================================
+    // 20. OPEN AND CLOSE PAYMENT FORM
+    // ==========================================
+
+    el.openPaymentForm.addEventListener("click", () => {
+        el.paymentForm.reset();
+
+        hideSection(el.invoiceFormSection);
+        showSection(el.paymentFormSection);
+    });
+
+    el.closePaymentForm.addEventListener("click", () => {
+        hideSection(el.paymentFormSection);
+        el.paymentForm.reset();
+    });
+
+    // ==========================================
+    // END OF PART 2
+    // PART 3 CONTINUES BELOW
+    // ==========================================
