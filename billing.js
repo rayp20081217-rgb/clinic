@@ -576,7 +576,18 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
         }).join("");
     }
-
+${
+    invoice.status === "Unpaid"
+    ? `
+        <button
+            type="button"
+            class="btn cancel-invoice"
+            data-id="${escapeHTML(invoice.id)}">
+            Cancel
+        </button>
+    `
+    : ""
+};
     // ==========================================
     // 17. RESET INVOICE FORM
     // ==========================================
