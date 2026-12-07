@@ -679,3 +679,561 @@ document.addEventListener("DOMContentLoaded", () => {
     // END OF PART 2
     // PART 3 CONTINUES BELOW
     // ==========================================
+    // 21. SAVE INVOICE
+    // ==========================================
+
+    el.invoiceForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const patientId = el.invoicePatient.value;
+
+        if (!patientId) {
+            alert("Please select a patient.");
+            return;
+        }
+
+        if (!invoiceItems.length) {
+            alert("Please add at least one invoice item.");
+            return;
+        }
+
+        const validItems = invoiceItems.every(item =>
+            item.item_name.trim() &&
+            Number.isInteger(Number(item.quantity)) &&
+            Number(item.quantity) > 0 &&
+            Number.isFinite(Number(item.unit_price)) &&
+            Number(item.unit_price) >= 0
+        );
+
+        if (!validItems) {
+            alert("Please complete all invoice items correctly.");
+            return;
+        }
+
+        if (
+            Number(el.invoiceDiscount.value) < 0 ||
+            Number(el.invoiceTax.value) < 0
+        ) {
+            alert("Discount and tax cannot be negative.");
+            return;
+        }
+
+        const totals = calculateInvoiceTotals();
+
+        if (totals.discount > totals.subtotal) {
+            alert("Discount cannot exceed the subtotal.");
+            return;
+        }
+
+        if (totals.total <= 0) {
+            alert("Invoice total must be greater than zero.");
+            return;
+        }
+
+        el.saveInvoice.disabled = true;
+        el.saveInvoice.textContent = "Saving...";
+
+        try {
+            const {
+                data: { user },
+                error: userError
+            } = await supabase.auth.getUser();
+
+            if (userError) throw userError;
+            if (!user) throw new Error("Please log in again.");
+
+            const invoiceNumber = el.invoiceNumber.value.trim();
+
+            if (!invoiceNumber) {
+                throw new Error("Invoice number is required.");
+            }
+
+            const invoiceData = {
+                invoice_number: invoiceNumber,
+                patient_id: Number(patientId),
+                invoice_date: el.invoiceDate.value,
+                due_date: el.invoiceDueDate.value || null,
+                subtotal: totals.subtotal,
+                discount: totals.discount,
+                tax: totals.tax,
+                total_amount: totals.total,
+                amount_paid: 0,
+                status: "Unpaid",
+                notes: el.invoiceNotes.value.trim() || null,
+                created_by: user.id
+            };
+
+            const { data: invoice, error: invoiceError } =
+                await supabase
+                    .from("billing_invoices")
+                    .insert(invoiceData)
+                    .select()
+                    .single();
+
+            if (invoiceError) throw invoiceError;
+
+            const itemsToSave = invoiceItems.map(item => ({
+                invoice_id: invoice.id,
+                item_name: item.item_name.trim(),
+                quantity: Number(item.quantity),
+                unit_price: Number(item.unit_price)
+            }));
+
+            const { error: itemsError } = await supabase
+                .from("billing_items")
+                .insert(itemsToSave);
+
+            if (itemsError) {
+                console.error("Invoice items save error:", itemsError);
+
+                alert(
+                    "The invoice was created, but its items could not be saved. Please check the database before retrying."
+                );
+
+                return;
+            }
+
+            alert("Invoice created successfully.");
+
+            hideSection(el.invoiceFormSection);
+            resetInvoiceForm();
+
+            await loadInvoices();
+
+        } catch (error) {
+            console.error("Invoice save error:", error);
+
+            alert(
+                "Unable to create invoice: " +
+                (error.message || "Unknown error")
+            );
+
+        } finally {
+            el.saveInvoice.disabled = false;
+            el.saveInvoice.textContent = "Save Invoice";
+        }
+    });
+
+    // ==========================================
+    // 22. SELECT INVOICE FOR PAYMENT
+    // ==========================================
+
+    el.billingTableBody.addEventListener("click", event => {
+        const button = event.target.closest(".pay-invoice");
+
+        if (!button) return;
+
+        el.paymentForm.reset();
+        el.paymentInvoice.value = button.dataset.id;
+
+        hideSection(el.invoiceFormSection);
+        showSection(el.paymentFormSection);
+    });
+
+    // ==========================================
+    // 23. RECORD PAYMENT
+    // ==========================================
+
+    el.paymentForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const invoiceId = el.paymentInvoice.value;
+        const amount = Number(el.paymentAmount.value);
+        const method = el.paymentMethod.value;
+
+        if (
+            !invoiceId ||
+            !Number.isFinite(amount) ||
+            amount <= 0 ||
+            !method
+        ) {
+            alert("Enter valid payment information.");
+            return;
+        }
+
+        const invoice = getInvoice(invoiceId);
+
+        if (!invoice) {
+            alert("Invoice not found.");
+            return;
+        }
+
+        if (
+            invoice.status === "Cancelled" ||
+            invoice.status === "Paid"
+        ) {
+            alert("This invoice cannot receive another payment.");
+            return;
+        }
+
+        const currentBalance =
+            Number(invoice.total_amount) -
+            Number(invoice.amount_paid);
+
+        if (amount > currentBalance) {
+            alert("Payment cannot exceed the outstanding balance.");
+            return;
+        }
+
+        el.savePayment.disabled = true;
+        el.savePayment.textContent = "Recording...";
+
+        try {
+            const {
+                data: { user },
+                error: userError
+            } = await supabase.auth.getUser();
+
+            if (userError) throw userError;
+            if (!user) throw new Error("Please log in again.");
+
+            const reference =
+                el.paymentReference.value.trim() || null;
+
+            const { error: paymentError } = await supabase
+                .from("billing_payments")
+                .insert({
+                    invoice_id: invoiceId,
+                    payment_reference: reference,
+                    amount: amount,
+                    payment_method: method,
+                    notes: el.paymentNotes.value.trim() || null,
+                    received_by: user.id
+                });
+
+            if (paymentError) throw paymentError;
+
+            const newPaidAmount =
+                Number(invoice.amount_paid || 0) + amount;
+
+            const newStatus =
+                newPaidAmount >= Number(invoice.total_amount)
+                    ? "Paid"
+                    : "Partially Paid";
+
+            const { error: updateError } = await supabase
+                .from("billing_invoices")
+                .update({
+                    amount_paid: newPaidAmount,
+                    status: newStatus,
+                    updated_at: new Date().toISOString()
+                })
+                .eq("id", invoiceId)
+                .eq(
+                    "amount_paid",
+                    Number(invoice.amount_paid || 0)
+                );
+
+            if (updateError) {
+                console.error("Invoice update error:", updateError);
+
+                alert(
+                    "The payment record was saved, but the invoice balance was not updated. Do not retry the payment. Check the payment record first."
+                );
+
+                await loadInvoices();
+                return;
+            }
+
+            alert("Payment recorded successfully.");
+
+            el.paymentForm.reset();
+            hideSection(el.paymentFormSection);
+
+            await loadInvoices();
+
+        } catch (error) {
+            console.error("Payment error:", error);
+
+            alert(
+                "Unable to record payment: " +
+                (error.message || "Unknown error")
+            );
+
+        } finally {
+            el.savePayment.disabled = false;
+            el.savePayment.textContent = "Record Payment";
+        }
+    });
+
+    // ==========================================
+    // 24. VIEW AND PRINT INVOICE
+    // ==========================================
+
+    async function viewInvoice(invoiceId) {
+        const invoice = getInvoice(invoiceId);
+
+        if (!invoice) {
+            alert("Invoice not found.");
+            return;
+        }
+
+        const patient = getPatient(invoice.patient_id);
+
+        const { data: items, error: itemsError } = await supabase
+            .from("billing_items")
+            .select("*")
+            .eq("invoice_id", invoiceId);
+
+        if (itemsError) {
+            console.error(itemsError);
+            alert("Unable to load invoice items.");
+            return;
+        }
+
+        const invoicePayments = payments.filter(
+            payment => payment.invoice_id === invoiceId
+        );
+
+        const reportWindow = window.open(
+            "",
+            "_blank",
+            "width=900,height=750"
+        );
+
+        if (!reportWindow) {
+            alert("Please allow pop-ups to view the invoice.");
+            return;
+        }
+
+        const itemRows = (items || []).map(item => `
+            <tr>
+                <td>${escapeHTML(item.item_name)}</td>
+                <td>${escapeHTML(item.quantity)}</td>
+                <td>${escapeHTML(money(item.unit_price))}</td>
+                <td>${escapeHTML(money(item.total_price))}</td>
+            </tr>
+        `).join("");
+
+        const paymentRows = invoicePayments.map(payment => `
+            <tr>
+                <td>${escapeHTML(formatDate(payment.payment_date))}</td>
+                <td>${escapeHTML(payment.payment_method)}</td>
+                <td>${escapeHTML(payment.payment_reference || "N/A")}</td>
+                <td>${escapeHTML(money(payment.amount))}</td>
+            </tr>
+        `).join("");
+
+        const balance =
+            Number(invoice.total_amount) -
+            Number(invoice.amount_paid);
+
+        const report = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ClinicCare Invoice</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 35px;
+        color: #1c2923;
+    }
+
+    header {
+        text-align: center;
+        border-bottom: 3px solid #146c43;
+        padding-bottom: 15px;
+    }
+
+    h1 {
+        color: #146c43;
+    }
+
+    h2 {
+        color: #146c43;
+        margin-top: 25px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        background: #eaf5ef;
+    }
+
+    .totals {
+        margin-top: 25px;
+        text-align: right;
+    }
+
+    .print-button {
+        display: block;
+        margin: 25px auto;
+        padding: 12px 25px;
+        background: #146c43;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    @media print {
+        .print-button {
+            display: none;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ClinicCare</h1>
+    <p>Billing Department</p>
+    <h2>Invoice / Payment Statement</h2>
+</header>
+
+<h2>Invoice Information</h2>
+
+<p><strong>Invoice Number:</strong>
+${escapeHTML(invoice.invoice_number)}</p>
+
+<p><strong>Patient:</strong>
+${escapeHTML(patient?.full_name || "Unknown")}</p>
+
+<p><strong>Patient Number:</strong>
+${escapeHTML(patient?.patient_number || "N/A")}</p>
+
+<p><strong>Invoice Date:</strong>
+${escapeHTML(formatDate(invoice.invoice_date))}</p>
+
+<p><strong>Due Date:</strong>
+${escapeHTML(formatDate(invoice.due_date))}</p>
+
+<p><strong>Status:</strong>
+${escapeHTML(invoice.status)}</p>
+
+<h2>Invoice Items</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Description</th>
+            <th>Quantity</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        ${itemRows}
+    </tbody>
+</table>
+
+<div class="totals">
+    <p>Subtotal: ${escapeHTML(money(invoice.subtotal))}</p>
+    <p>Discount: ${escapeHTML(money(invoice.discount))}</p>
+    <p>Tax: ${escapeHTML(money(invoice.tax))}</p>
+
+    <h2>Total: ${escapeHTML(money(invoice.total_amount))}</h2>
+
+    <p>Paid: ${escapeHTML(money(invoice.amount_paid))}</p>
+
+    <h2>Balance: ${escapeHTML(money(balance))}</h2>
+</div>
+
+<h2>Payment History</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Method</th>
+            <th>Reference</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        ${paymentRows || `
+            <tr>
+                <td colspan="4">No payments recorded.</td>
+            </tr>
+        `}
+    </tbody>
+</table>
+
+<p><strong>Notes:</strong>
+${escapeHTML(invoice.notes || "None")}</p>
+
+<button class="print-button" onclick="window.print()">
+    Print / Save as PDF
+</button>
+
+</body>
+</html>
+        `;
+
+        reportWindow.document.open();
+        reportWindow.document.write(report);
+        reportWindow.document.close();
+    }
+
+    el.billingTableBody.addEventListener("click", event => {
+        const button = event.target.closest(".view-invoice");
+
+        if (!button) return;
+
+        viewInvoice(button.dataset.id);
+    });
+
+    // ==========================================
+    // 25. SEARCH AND FILTER
+    // ==========================================
+
+    if (el.billingSearch) {
+        el.billingSearch.addEventListener(
+            "input",
+            renderInvoices
+        );
+    }
+
+    if (el.billingStatusFilter) {
+        el.billingStatusFilter.addEventListener(
+            "change",
+            renderInvoices
+        );
+    }
+
+    // ==========================================
+    // 26. INITIALIZE BILLING
+    // ==========================================
+
+    async function initializeBilling() {
+        try {
+            hideSection(el.invoiceFormSection);
+            hideSection(el.paymentFormSection);
+
+            resetInvoiceForm();
+
+            await loadPatients();
+            await loadInvoices();
+
+            console.log(
+                "ClinicCare Billing initialized successfully."
+            );
+
+        } catch (error) {
+            console.error("Billing initialization error:", error);
+
+            alert(
+                "Billing initialization failed: " +
+                (error.message || "Unknown error")
+            );
+        }
+    }
+
+    initializeBilling();
+
+});
