@@ -491,34 +491,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const filtered = invoices.filter(invoice => {
             const patient = getPatient(invoice.patient_id);
 
-            const patientName = String(
-                patient?.full_name || ""
-            ).toLowerCase();
-
-            const invoiceNumber = String(
-                invoice.invoice_number || ""
-            ).toLowerCase();
-
-            return (
-                (
-                    patientName.includes(search) ||
-                    invoiceNumber.includes(search)
-                ) &&
-                (
-                    !selectedStatus ||
-                    invoice.status === selectedStatus
-                )
-            );
-        });
-
-        if (!filtered.length) {
-            el.billingTableBody.innerHTML = `
-                <tr>
-                    <td colspan="8">No invoices found.</td>
-                </tr>
-            `;
-            return;
-                          }
+            const patientName = Strin
                           
     // ==========================================
     // 17. RESET INVOICE FORM
