@@ -474,25 +474,108 @@ document.addEventListener("DOMContentLoaded", () => {
         el.totalPayments.textContent = money(totalPayments);
         el.outstandingBalance.textContent = money(outstanding);
     }
+// ==========================================
+// 16. DISPLAY INVOICES
+// ==========================================
 
-    // =========================================
-    =========================================
-    // 16. DISPLAY INVOICES
-    // ==========================================
+function renderInvoices() {
+const search = (el.billingSearch?.value || "")
+.toLowerCase()
+.trim();
 
-    function renderInvoices() {
-        const search = (el.billingSearch?.value || "")
-            .toLowerCase()
-            .trim();
+const selectedStatus =
+    el.billingStatusFilter?.value || "";
 
-        const selectedStatus =
-            el.billingStatusFilter?.value || "";
+const filtered = invoices.filter(invoice => {
+    const patient = getPatient(invoice.patient_id);
 
-        const filtered = invoices.filter(invoice => {
-            const patient = getPatient(invoice.patient_id);
+    const patientName = String(
+        patient?.full_name || ""
+    ).toLowerCase();
 
-            const patientName = Strin
-                          
+    const invoiceNumber = String(
+        invoice.invoice_number || ""
+    ).toLowerCase();
+
+    return (
+        (
+            patientName.includes(search) ||
+            invoiceNumber.includes(search)
+        ) &&
+        (
+            !selectedStatus ||
+            invoice.status === selectedStatus
+        )
+    );
+});
+
+if (!filtered.length) {
+    el.billingTableBody.innerHTML = `
+        <tr>
+            <td colspan="8">No invoices found.</td>
+        </tr>
+    `;
+    return;
+}
+
+el.billingTableBody.innerHTML = filtered.map(invoice => {
+    const patient = getPatient(invoice.patient_id);
+
+    const total = Number(invoice.total_amount || 0);
+    const paid = Number(invoice.amount_paid || 0);
+    const balance = Math.max(0, total - paid);
+
+    return `
+        <tr>
+            <td>${escapeHTML(invoice.invoice_number)}</td>
+
+            <td>
+                ${escapeHTML(
+                    patient?.full_name || "Unknown Patient"
+                )}
+            </td>
+
+            <td>
+                ${escapeHTML(formatDate(invoice.invoice_date))}
+            </td>
+
+            <td>${money(total)}</td>
+            <td>${money(paid)}</td>
+            <td>${money(balance)}</td>
+
+            <td>
+                <span class="tag ${statusClass(invoice.status)}">
+                    ${escapeHTML(invoice.status)}
+                </span>
+            </td>
+
+            <td>
+                <button
+                    type="button"
+                    class="btn view-invoice"
+                    data-id="${escapeHTML(invoice.id)}">
+                    View
+                </button>
+
+                ${
+                    invoice.status !== "Paid" &&
+                    invoice.status !== "Cancelled"
+                    ? `
+                        <button
+                            type="button"
+                            class="btn btn-primary pay-invoice"
+                            data-id="${escapeHTML(invoice.id)}">
+                            Pay
+                        </button>
+                    `
+                    : ""
+                }
+            </td>
+        </tr>
+    `;
+}).join("");
+
+}       
     // ==========================================
     // 17. RESET INVOICE FORM
     // ==========================================
