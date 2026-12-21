@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#146c43">
+  <meta name="description" content="Small Clinic Management System">
+  <title>ClinicCare | Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+
+  <main class="auth-card">
+    <a class="brand brand-centered" href="index.html">
+      <span class="brand-mark">+</span>
+      <span>ClinicCare</span>
+    </a>
+
+    <p class="eyebrow">SMALL CLINIC MANAGEMENT SYSTEM</p>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to access your clinic workspace.</p>
+
+    <form id="loginForm" class="form-stack">
+      <label>
+        Email address
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="name@clinic.com"
+          required
+        >
+      </label>
+
+      <label>
+        Password
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter your password"
+          required
+        >
+      </label>
+
+      <button class="btn btn-primary btn-full" type="submit">
+        Sign in
+      </button>
+    </form>
+
+    <p class="form-note" id="loginMessage">
+      Sign in securely to your ClinicCare account.
+    </p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="Login.js"></script>
+
+</body>
+  </html>

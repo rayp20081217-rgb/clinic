@@ -1,0 +1,663 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#146c43"><title>Appointments | ClinicCare</title>
+
+<meta name="description"
+      content="Schedule, manage and monitor patient appointments in ClinicCare.">
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+    html.auth-checking body {
+        visibility: hidden;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    .notification-wrapper {
+        position: relative;
+    }
+
+    .notification-button {
+        position: relative;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+    .notification-count {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background: #dc3545;
+        color: white;
+        border-radius: 50%;
+        min-width: 19px;
+        height: 19px;
+        font-size: 11px;
+        display: grid;
+        place-items: center;
+    }
+
+    .notification-panel {
+        position: absolute;
+        right: 0;
+        top: 48px;
+        width: min(350px, 90vw);
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        z-index: 100;
+        padding: 16px;
+    }
+
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .notification-header button,
+    .notification-footer button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        color: var(--green);
+    }
+
+    .notification-item {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .notification-item p {
+        margin: 4px 0;
+        font-size: 13px;
+    }
+
+    .notification-item small {
+        color: var(--muted);
+    }
+
+    .notification-footer {
+        padding-top: 12px;
+        text-align: right;
+    }
+
+    .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .schedule-panel {
+        margin-bottom: 22px;
+    }
+
+    @media(max-width: 600px) {
+        .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .topbar-right {
+            gap: 8px;
+        }
+    }
+</style>
+
+</head><body><div class="app-layout"><!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <a class="brand" href="dashboard.html">
+        <span class="brand-mark">+</span>
+        <span>ClinicCare</span>
+    </a>
+
+    <p class="side-label">WORKSPACE</p>
+
+    <nav class="side-nav">
+
+        <a class="nav-link" href="dashboard.html">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+
+        <a class="nav-link" href="patients.html">
+            <span class="nav-icon">♙</span> Patients
+        </a>
+
+        <a class="nav-link active" href="appointments.html">
+            <span class="nav-icon">▣</span> Appointments
+        </a>
+
+        <a class="nav-link" href="consultations.html">
+            <span class="nav-icon">✚</span> Consultations
+        </a>
+
+        <a class="nav-link" href="pharmacy.html">
+            <span class="nav-icon">⚕</span> Pharmacy
+        </a>
+
+        <a class="nav-link" href="laboratory.html">
+            <span class="nav-icon">⚗</span> Laboratory
+        </a>
+
+        <a class="nav-link" href="billing.html">
+            <span class="nav-icon">▤</span> Billing & Payments
+        </a>
+
+        <a class="nav-link" href="staff.html">
+            <span class="nav-icon">♧</span> Staff
+        </a>
+
+        <a class="nav-link" href="reports.html">
+            <span class="nav-icon">▥</span> Reports
+        </a>
+
+        <a class="nav-link" href="settings.html">
+            <span class="nav-icon">⚙</span> Settings
+        </a>
+
+    </nav>
+
+    <!-- SIDEBAR BOTTOM -->
+    <div class="sidebar-bottom">
+
+        <div class="user-mini">
+
+            <div class="avatar" id="staffAvatar">AD</div>
+
+            <div>
+                <strong id="staffName">Administrator</strong>
+                <small id="staffRole">Clinic account</small>
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            class="nav-link logout-link"
+            id="logoutBtn">
+
+            ↪ Sign out
+
+        </button>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main-area">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+
+        <div>
+            <span class="eyebrow">CLINIC WORKSPACE</span>
+            <h2>Appointments</h2>
+        </div>
+
+        <div class="topbar-right">
+
+            <!-- NOTIFICATIONS -->
+            <div class="notification-wrapper">
+
+                <button
+                    type="button"
+                    class="notification-button"
+                    id="notificationButton"
+                    aria-label="Open notifications">
+
+                    ♧
+
+                    <span
+                        class="notification-count"
+                        id="notificationCount"
+                        hidden>0</span>
+
+                </button>
+
+                <div
+                    class="notification-panel"
+                    id="notificationPanel"
+                    hidden>
+
+                    <div class="notification-header">
+
+                        <h3>Notifications</h3>
+
+                        <button
+                            type="button"
+                            id="closeNotifications">
+                            ✕
+                        </button>
+
+                    </div>
+
+                    <div id="notificationList">
+                        <p class="muted">Loading notifications...</p>
+                    </div>
+
+                    <div class="notification-footer">
+
+                        <button
+                            type="button"
+                            id="markAllNotificationsRead">
+
+                            Mark all as read
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <span class="status-pill">
+                <i></i> System interface
+            </span>
+
+            <div class="avatar" id="topAvatar">AD</div>
+
+        </div>
+
+    </header>
+
+
+    <!-- PAGE HEADING -->
+    <section class="page-heading">
+
+        <div>
+            <h1>Appointment Management</h1>
+
+            <p>
+                Schedule, monitor and manage patient appointments.
+            </p>
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-primary"
+            id="openAppointmentForm">
+
+            + New Appointment
+
+        </button>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Appointments</span>
+            <h2 id="totalAppointments">0</h2>
+            <small>All recorded appointments</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Today's Appointments</span>
+            <h2 id="todayAppointments">0</h2>
+            <small>Scheduled for today</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Upcoming Appointments</span>
+            <h2 id="upcomingAppointments">0</h2>
+            <small>Future appointments</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Completed Appointments</span>
+            <h2 id="completedAppointments">0</h2>
+            <small>Completed visits</small>
+        </div>
+
+    </section>
+
+
+    <!-- DAILY SCHEDULE -->
+    <section class="panel schedule-panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Daily Appointment Schedule</h3>
+
+                <p class="muted">
+                    View appointments scheduled for a selected day.
+                </p>
+            </div>
+
+            <span class="tag">Daily Schedule</span>
+
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group full-field">
+
+                <label for="scheduleDate">
+                    Select Schedule Date
+                </label>
+
+                <input
+                    type="date"
+                    id="scheduleDate">
+
+            </div>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Patient</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="dailyScheduleBody">
+
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state compact">
+                                <strong>No schedule selected.</strong>
+                                <p>Select a date to view appointments.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- APPOINTMENT FORM -->
+    <section
+        class="panel"
+        id="appointmentFormSection"
+        style="display: none;">
+
+        <div class="panel-header">
+
+            <div>
+                <h3 id="appointmentFormTitle">
+                    New Appointment
+                </h3>
+
+                <p class="muted">
+                    Enter the patient's appointment details.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                id="closeAppointmentForm">
+
+                Close
+
+            </button>
+
+        </div>
+
+        <form id="appointmentForm">
+
+            <input
+                type="hidden"
+                id="appointmentRecordId">
+
+            <div class="form-grid">
+
+                <div class="form-group full-field">
+
+                    <label for="appointmentPatient">
+                        Select Patient *
+                    </label>
+
+                    <select
+                        id="appointmentPatient"
+                        required>
+
+                        <option value="">
+                            Select a patient
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="appointmentDate">
+                        Appointment Date *
+                    </label>
+
+                    <input
+                        type="date"
+                        id="appointmentDate"
+                        required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="appointmentTime">
+                        Appointment Time *
+                    </label>
+
+                    <input
+                        type="time"
+                        id="appointmentTime"
+                        required>
+
+                </div>
+
+                <div class="form-group full-field">
+
+                    <label for="appointmentReason">
+                        Reason for Appointment *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="appointmentReason"
+                        placeholder="Enter appointment reason"
+                        required
+                        maxlength="200">
+
+                </div>
+
+                <div class="form-group full-field">
+
+                    <label for="appointmentStatus">
+                        Appointment Status
+                    </label>
+
+                    <select
+                        id="appointmentStatus"
+                        required>
+
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group full-field">
+
+                    <label for="appointmentNotes">
+                        Additional Notes
+                    </label>
+
+                    <textarea
+                        id="appointmentNotes"
+                        rows="4"
+                        placeholder="Enter additional notes"></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    id="saveAppointment">
+
+                    Save Appointment
+
+                </button>
+
+                <button
+                    type="reset"
+                    class="btn btn-secondary"
+                    id="resetAppointment">
+
+                    Reset
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- APPOINTMENT RECORDS -->
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Appointment Records</h3>
+
+                <p class="muted">
+                    View and manage registered appointments.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label for="appointmentSearch">
+                    Search Appointments
+                </label>
+
+                <input
+                    type="search"
+                    id="appointmentSearch"
+                    placeholder="Search patient or reason...">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="appointmentStatusFilter">
+                    Filter by Status
+                </label>
+
+                <select id="appointmentStatusFilter">
+
+                    <option value="">All Statuses</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group full-field">
+
+                <label for="appointmentDateFilter">
+                    Filter by Date
+                </label>
+
+                <input
+                    type="date"
+                    id="appointmentDateFilter">
+
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="appointmentTableBody">
+
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state compact">
+                                <strong>Loading appointments...</strong>
+                                <p>Please wait.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        ClinicCare · Small Clinic Management System
+    </footer>
+
+</main>
+
+</div><!-- JAVASCRIPT --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script><script src="logout.js"></script><script src="appointments.js?v=2"></script></body>
+                    </html>
